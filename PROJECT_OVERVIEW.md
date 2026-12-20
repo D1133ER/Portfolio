@@ -99,7 +99,8 @@ All windows live in `src/components/windows/` and are lazy-loaded via `next/dyna
 | `BalloonNotification.tsx` | Tray balloon notifications |
 | `ErrorBoundary.tsx` | Per-window render error fallback |
 | `GlitchText.tsx` | Decorative text effect |
-| `PwaRegistrar.tsx` | Registers `/sw.js` with `updateViaCache: 'none'` and re-checks hourly |
+| `PwaRegistrar.tsx` | Registers `/sw.js` with `updateViaCache: 'none'`, re-checks hourly, reloads once when a new SW takes over |
+| `src/app/error.tsx` / `global-error.tsx` | XP-style fallback screens with Reload / Try again actions for client errors |
 | `src/app/not-found.tsx` | XP-style 404 page |
 
 ---
@@ -205,7 +206,7 @@ Identity, links, education, contact API defaults, email template, terminal outpu
 `src/utils/storage.ts` is the single registry for storage keys plus typed helpers:
 
 - Local: `nischal-wallpaper`, `nischal-portfolio-muted`, `nischal-xp-theme`, `nischal-quiz-scores`, `nischal-mines-times`, `nischal-onboarding-v1`
-- Session: `nischal-portfolio-windows`, `nischal-portfolio-visited`
+- Session: `nischal-portfolio-windows`, `nischal-portfolio-visited`, `nischal-portfolio-sw-reloaded`
 - Typed helpers: quiz high scores, Minesweeper best times; SSR-safe reads/writes with try/catch guards
 
 ---
@@ -213,14 +214,16 @@ Identity, links, education, contact API defaults, email template, terminal outpu
 ## 8. PWA & Service Worker
 
 - `src/app/manifest.ts` — installable manifest: standalone display, theme `#1244a8`, generated icons from `/api/icon`, screenshot from `/api/og`
-- `src/components/PwaRegistrar.tsx` — registers `/sw.js`, updates hourly, uses `updateViaCache: 'none'`
-- `public/sw.js` cache strategy (v2):
+- `src/components/PwaRegistrar.tsx` — registers `/sw.js`, updates hourly, uses `updateViaCache: 'none'`, and reloads once on `controllerchange` when an existing controller is replaced
+- `public/sw.js` cache strategy (v3):
   - **API routes** → network-only, `503` JSON fallback offline
   - **Hashed `/_next/static/*`** → cache-first
   - **Navigations / HTML** → network-first, fallback to cached shell `/` then offline HTML message
   - **Other same-origin GET** (images, PDF, manifest, fonts) → network-first with cache fallback
   - Precache: `/`, `/nischal-bhandari-cv.pdf`, `/avatar.jpg`, `/wallpapers/gurucool-logic-imagination.webp`
   - Old cache versions are deleted on activate; install precache is best-effort so one missing asset cannot block installation
+  - On activation after an older cache existed (new deployment), open tabs are navigated once to fresh content; navigations are not awaited inside `waitUntil` to avoid deadlocking activation
+  - Any client-side error is shown via `error.tsx` / `global-error.tsx` with Reload and Try again buttons instead of the generic Next.js error text
 
 ---
 

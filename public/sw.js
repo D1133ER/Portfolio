@@ -7,7 +7,7 @@
  *   • Other same-origin GET → network-first with cache fallback
  * ────────────────────────────────────────────────────────────────────────────*/
 
-const CACHE_NAME    = 'nischal-portfolio-v2';
+const CACHE_NAME    = 'nischal-portfolio-v3';
 const OFFLINE_URL   = '/';
 const PRECACHE      = [
   '/',
@@ -82,13 +82,27 @@ self.addEventListener('install', (event) => {
 
 // ── Activate ──────────────────────────────────────────────────────────────────
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)),
-      ))
-      .then(() => self.clients.claim()),
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    const oldCaches = keys.filter((k) => k !== CACHE_NAME);
+
+    await Promise.all(oldCaches.map((k) => caches.delete(k)));
+    await self.clients.claim();
+
+    // If this activation replaced an older cache (i.e. a new deployment just
+    // shipped), reload open tabs once so they stop running stale HTML/JS that
+    // may reference chunks which no longer exist on the server.
+    //
+    // NOTE: do NOT await these navigations inside waitUntil — the navigation
+    // request is handled by this very worker's fetch handler, which cannot run
+    // until activation has completed. Awaiting here would deadlock the update.
+    if (oldCaches.length > 0) {
+      const clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: false });
+      clientList.forEach((client) => {
+        client.navigate(client.url).catch(() => {});
+      });
+    }
+  })());
 });
 
 // ── Fetch ─────────────────────────────────────────────────────────────────────

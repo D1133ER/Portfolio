@@ -12,7 +12,7 @@ Live site: [nischalbhandari9825.com.np](https://nischalbhandari9825.com.np)
 - **23 interactive windows** — see the full list below
 - **Window manager** — open, close, focus, drag, resize, minimize, maximize, restore, session restoration, Alt+Tab / Ctrl+Tab switcher, Recycle Bin / undo close
 - **Theming** — 5 XP colour schemes (Luna, Royale, Silver, Zune, Olive Green) and 6 wallpapers (Bliss, Luna, Azul, Autumn, Matrix, GuruCOOL)
-- **PWA** — web app manifest, generated icons via `/api/icon`, service worker with network-first navigations and cache-first hashed assets
+- **PWA** — web app manifest, generated icons via `/api/icon`, service worker with network-first navigations, cache-first hashed assets, and automatic stale-tab recovery after new deployments
 - **Contact form** — validated `POST /api/contact` powered by Resend, with three in-memory rate-limit layers and fail-loud configuration checks
 - **Generated media** — dynamic Open Graph image (`/api/og`) and app icons (`/api/icon`), weather proxy (`/api/weather`), downloadable CV PDF, local avatar
 - **Desktop extras** — onboarding tips, screensaver, Konami code easter egg, sound effects with mute toggle, mobile nav / FAB
@@ -152,7 +152,7 @@ Terminal-specific: `Tab` autocompletes, `↑` / `↓` navigate history, `Enter` 
 All storage keys live in `src/utils/storage.ts`:
 
 - `localStorage`: wallpaper, mute preference, XP theme, quiz high scores, Minesweeper best times, onboarding completion
-- `sessionStorage`: open window state/positions, whether the boot screen was already seen in this tab
+- `sessionStorage`: open window state/positions, whether the boot screen was already seen in this tab, and a one-time service-worker reload guard
 
 Window state is hydrated after mount to avoid SSR mismatches. Theme and mute preferences use `useSyncExternalStore` stores.
 

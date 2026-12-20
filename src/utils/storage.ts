@@ -18,6 +18,7 @@ export const STORAGE_KEYS = {
   // sessionStorage (cleared on tab close)
   WINDOWS_STATE:    'nischal-portfolio-windows',
   HAS_VISITED:      'nischal-portfolio-visited',
+  SW_RELOADED:      'nischal-portfolio-sw-reloaded',
 } as const;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
