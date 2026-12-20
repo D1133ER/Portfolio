@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useWindows } from '@/context/WindowContext';
 import { WindowId } from '@/types';
@@ -32,6 +32,18 @@ const WIN_EXE: Record<string, string> = {
   paint: 'mspaint.exe', calculator: 'calc.exe', controlpanel: 'control.exe',
   mycomputer: 'mycomp.exe', ie: 'iexplore.exe', mediaplayer: 'wmplayer.exe',
 };
+
+/** Deterministic per-window process stats (pure, stable across renders). */
+function getWindowProcessStats(id: string): { cpu: number; mem: string } {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) {
+    hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  }
+  return {
+    cpu: hash % 3,
+    mem: `${2 + (hash % 9)},${100 + ((hash * 7) % 900)} K`,
+  };
+}
 
 /* ── Performance graph hook ── */
 function usePerformanceData(active: boolean) {
@@ -69,7 +81,7 @@ function SparkLine({ data, color, label, unit = '%' }: { data: number[]; color: 
 
   return (
     <div className="mb-3">
-      <div className="flex justify-between text-[10px] mb-1" style={{ color: '#444' }}>
+      <div className="flex justify-between text-[12px] mb-1" style={{ color: '#444' }}>
         <span className="font-bold">{label}</span>
         <span style={{ color }}>{current.toFixed(0)}{unit}</span>
       </div>
@@ -87,7 +99,7 @@ function SparkLine({ data, color, label, unit = '%' }: { data: number[]; color: 
           <div key={v} style={{
             position: 'absolute', right: 2,
             bottom: `${(v / max) * 100}%`,
-            color: '#555', fontSize: 7, lineHeight: 1,
+            color: '#555', fontSize: 12, lineHeight: 1,
           }}>{v}</div>
         ))}
       </div>
@@ -100,23 +112,21 @@ export default function TaskManagerWindow() {
   const [tab, setTab] = useState<'applications' | 'processes' | 'performance'>('applications');
   const { cpu, mem } = usePerformanceData(tab === 'performance');
 
-  // Stable random data per window process — generated once, not on every render
-  const stableDataRef = useRef<Record<string, { cpu: number; mem: string }>>({});
-  function stableData(id: string) {
-    if (!stableDataRef.current[id]) {
-      stableDataRef.current[id] = {
-        cpu: Math.floor(Math.random() * 3),
-        mem: `${(Math.random() * 8 + 2).toFixed(0)},${Math.floor(Math.random() * 900 + 100)} K`,
-      };
-    }
-    return stableDataRef.current[id];
-  }
+  // Session uptime (minutes), updated without reading Date.now() during render
+  const [uptimeMinutes, setUptimeMinutes] = useState(0);
+  useEffect(() => {
+    const startedAt = Date.now();
+    const id = setInterval(() => {
+      setUptimeMinutes(Math.floor((Date.now() - startedAt) / 60_000));
+    }, 30_000);
+    return () => clearInterval(id);
+  }, []);
 
   const openWins = windows.filter((w) => w.isOpen);
 
   const processes = [
     ...openWins.map((w, i) => {
-      const d = stableData(w.id);
+      const d = getWindowProcessStats(w.id);
       return {
         name: WIN_EXE[w.id] ?? `${w.id}.exe`,
         pid:  2000 + i * 73,
@@ -142,7 +152,7 @@ export default function TaskManagerWindow() {
             <button
               key={t}
               onClick={() => setTab(t)}
-              className="px-3 py-1 text-[11px] capitalize border-t border-l border-r -mb-px"
+              className="px-3 py-1 text-[13px] capitalize border-t border-l border-r -mb-px"
               style={{
                 background: tab === t ? '#ece9d8' : '#d4d0c8',
                 borderColor: tab === t ? '#aaa' : '#bbb',
@@ -168,28 +178,28 @@ export default function TaskManagerWindow() {
               >
                 {/* Header */}
                 <div
-                  className="grid text-[10px] font-bold px-2 py-0.5 flex-shrink-0"
-                  style={{ gridTemplateColumns: '1fr 80px', background: '#d4d0c8', borderBottom: '1px solid #aaa' }}
+                  className="grid text-[12px] font-bold px-2 py-0.5 flex-shrink-0"
+                  style={{ gridTemplateColumns: '1fr 96px', background: '#d4d0c8', borderBottom: '1px solid #aaa' }}
                 >
                   <span>Task</span>
                   <span>Status</span>
                 </div>
                 <div className="flex-1 overflow-y-auto">
                   {openWins.length === 0 ? (
-                    <div className="text-[10px] text-[#888] p-4 text-center">No open windows</div>
+                    <div className="text-[12px] text-[#888] p-4 text-center">No open windows</div>
                   ) : (
                     openWins.map((w) => (
                       <div
                         key={w.id}
                         className="grid items-center px-2 py-1 hover:bg-[#316ac5] hover:text-white cursor-pointer group"
-                        style={{ gridTemplateColumns: '1fr 80px', borderBottom: '1px solid #e8e5dc' }}
+                        style={{ gridTemplateColumns: '1fr 96px', borderBottom: '1px solid #e8e5dc' }}
                         onClick={() => focusWindow(w.id)}
                       >
-                        <span className="text-[11px] flex items-center gap-1.5 truncate">
+                        <span className="text-[13px] flex items-center gap-1.5 truncate">
                           <span>{w.icon}</span>
                           <span className="truncate">{w.title}</span>
                         </span>
-                        <span className="text-[10px]" style={{ color: w.isMinimized ? '#999' : '#007700' }}>
+                        <span className="text-[12px]" style={{ color: w.isMinimized ? '#999' : '#007700' }}>
                           {w.isMinimized ? 'Minimized' : 'Running'}
                         </span>
                       </div>
@@ -199,7 +209,7 @@ export default function TaskManagerWindow() {
                 {/* Footer */}
                 <div className="flex justify-end gap-2 pt-2 flex-shrink-0 border-t border-[#bbb]">
                   <button
-                    className="text-[10px] px-3 py-1 border border-[#999] hover:bg-[#fdd]"
+                    className="text-[12px] px-3 py-1 border border-[#999] hover:bg-[#fdd]"
                     style={{ background: 'linear-gradient(180deg,#ece9d8 0%,#d4d0c8 100%)' }}
                     onClick={() => {
                       const top = [...openWins].sort((a, b) => b.zIndex - a.zIndex)[0];
@@ -209,7 +219,7 @@ export default function TaskManagerWindow() {
                     End Task
                   </button>
                   <button
-                    className="text-[10px] px-3 py-1 border border-[#999] hover:bg-[#d4d0c8]"
+                    className="text-[12px] px-3 py-1 border border-[#999] hover:bg-[#d4d0c8]"
                     style={{ background: 'linear-gradient(180deg,#ece9d8 0%,#d4d0c8 100%)' }}
                     onClick={() => {
                       const top = [...openWins].sort((a, b) => b.zIndex - a.zIndex)[0];
@@ -230,8 +240,8 @@ export default function TaskManagerWindow() {
                 transition={{ duration: 0.1 }}
               >
                 <div
-                  className="grid text-[10px] font-bold px-2 py-0.5 flex-shrink-0"
-                  style={{ gridTemplateColumns: '1fr 50px 50px 70px', background: '#d4d0c8', borderBottom: '1px solid #aaa' }}
+                  className="grid text-[12px] font-bold px-2 py-0.5 flex-shrink-0"
+                  style={{ gridTemplateColumns: '1fr 62px 56px 92px', background: '#d4d0c8', borderBottom: '1px solid #aaa' }}
                 >
                   <span>Image Name</span>
                   <span>PID</span>
@@ -239,21 +249,21 @@ export default function TaskManagerWindow() {
                   <span>Mem Usage</span>
                 </div>
                 <div className="flex-1 overflow-y-auto">
-                  {processes.map((p, i) => (
+                  {processes.map((p) => (
                     <div
                       key={`${p.name}-${p.pid}`}
                       className="grid items-center px-2 py-0.5 hover:bg-[#d4d0c8]"
-                      style={{ gridTemplateColumns: '1fr 50px 50px 70px', borderBottom: '1px solid #eee' }}
+                      style={{ gridTemplateColumns: '1fr 62px 56px 92px', borderBottom: '1px solid #eee' }}
                     >
-                      <span className="text-[10px] truncate">{p.name}</span>
-                      <span className="text-[10px] text-[#555]">{p.pid}</span>
-                      <span className="text-[10px]">{typeof p.cpu === 'number' ? p.cpu : 0}</span>
-                      <span className="text-[10px] text-right pr-2">{(p as {mem:string}).mem}</span>
+                      <span className="text-[12px] truncate">{p.name}</span>
+                      <span className="text-[12px] text-[#555]">{p.pid}</span>
+                      <span className="text-[12px]">{typeof p.cpu === 'number' ? p.cpu : 0}</span>
+                      <span className="text-[12px] text-right pr-2">{(p as {mem:string}).mem}</span>
                     </div>
                   ))}
                 </div>
                 <div className="flex-shrink-0 pt-1 border-t border-[#bbb]">
-                  <span className="text-[10px] text-[#555]">{processes.length} processes</span>
+                  <span className="text-[12px] text-[#555]">{processes.length} processes</span>
                 </div>
               </motion.div>
             )}
@@ -268,12 +278,12 @@ export default function TaskManagerWindow() {
                 <SparkLine data={cpu} color="#00cc00" label="CPU Usage" />
                 <SparkLine data={mem} color="#ff9900" label="Memory (RAM) Usage" />
 
-                <div className="grid grid-cols-2 gap-2 mt-2 text-[10px]">
+                <div className="grid grid-cols-2 gap-2 mt-2 text-[12px]">
                   <div className="bg-[#f5f5ef] border border-[#ccc] p-2">
                     <div className="font-bold text-[#333] mb-1">CPU</div>
                     <div className="text-[#555]">Usage: <span style={{ color: '#00aa00' }}>{totalCpu.toFixed(0)}%</span></div>
                     <div className="text-[#555]">Processes: {processes.length}</div>
-                    <div className="text-[#555]">Uptime: {Math.floor(Date.now() / 60000) % 9999}m</div>
+                    <div className="text-[#555]">Uptime: {uptimeMinutes}m</div>
                   </div>
                   <div className="bg-[#f5f5ef] border border-[#ccc] p-2">
                     <div className="font-bold text-[#333] mb-1">Physical Memory</div>
@@ -290,7 +300,7 @@ export default function TaskManagerWindow() {
         {/* Bottom status bar */}
         <div
           className="flex items-center justify-between px-2 flex-shrink-0 border-t border-[#bbb]"
-          style={{ height: 20, background: '#d4d0c8', fontSize: 10, color: '#555' }}
+          style={{ height: 24, background: '#d4d0c8', fontSize: 12, color: '#555' }}
         >
           <span>CPU Usage: {totalCpu.toFixed(0)}%</span>
           <span>Commit Charge: {(totalMem * 5.12).toFixed(0)} MB / 512 MB</span>

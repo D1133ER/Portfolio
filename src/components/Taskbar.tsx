@@ -1,10 +1,10 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import { useWindows } from '@/context/WindowContext';
 import { WindowId } from '@/types';
-import { getMuted, setMuted, initMute, playLogoff, playShutdown, playLogoffConfirm, playShutdownConfirm } from '@/utils/sounds';
+import { getMuted, subscribeMute, setMuted, playLogoff, playShutdown, playLogoffConfirm, playShutdownConfirm } from '@/utils/sounds';
 import GlitchText from './GlitchText';
 
 interface TaskbarProps {
@@ -17,7 +17,7 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
   const [date, setDate]       = useState('');
   const [startOpen, setStartOpen] = useState(false);
   const [logOffDialog, setLogOffDialog] = useState<'logoff' | 'shutdown' | null>(null);
-  const [muted, setMutedState] = useState(false);
+  const muted = useSyncExternalStore(subscribeMute, getMuted, () => false);
   const [taskbarMenu, setTaskbarMenu] = useState<{ id: WindowId; x: number; y: number } | null>(null);
   const [startSearch, setStartSearch] = useState('');
   const [weather, setWeather] = useState<{ temp: number | null; icon: string; label: string } | null>(null);
@@ -31,14 +31,22 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
   }, []);
 
   const toggleMute = () => {
-    const next = !muted;
-    setMutedState(next);
-    setMuted(next);
+    setMuted(!muted);
   };
 
-  // Load persisted mute preference on mount
+  // Ctrl+Esc toggles the Start Menu, Esc closes it (matching Windows conventions)
   useEffect(() => {
-    setMutedState(initMute());
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.key === 'Escape') {
+        e.preventDefault();
+        setStartOpen((open) => !open);
+      } else if (e.key === 'Escape') {
+        setStartOpen(false);
+        setTaskbarMenu(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   useEffect(() => {
@@ -187,7 +195,7 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
                 <GlitchText
                   text={logOffDialog === 'logoff' ? 'Log Off Windows' : 'Turn Off Computer'}
                   duration={900}
-                  className="text-white text-[11px] font-bold tracking-wide"
+                  className="text-white text-[13px] font-bold tracking-wide"
                 />
               </div>
 
@@ -218,7 +226,7 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
 
                   <div>
                     <motion.p
-                      className="text-[14px] font-bold mb-1"
+                      className="text-[15px] font-bold mb-1"
                       style={{ color: logOffDialog === 'logoff' ? '#0a246a' : '#7f0000' }}
                       initial={{ opacity: 0, x: 20 }}
                       animate={{ opacity: 1, x: 0 }}
@@ -230,7 +238,7 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
                       />
                     </motion.p>
                     <motion.p
-                      className="text-[11px] text-[#444] leading-relaxed"
+                      className="text-[13px] text-[#444] leading-relaxed"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       transition={{ delay: 0.35 }}
@@ -254,7 +262,7 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
                 {/* Buttons */}
                 <div className="flex justify-center gap-3">
                   <motion.button
-                    className="px-6 py-2 text-[11px] border cursor-pointer font-bold text-white relative overflow-hidden"
+                    className="px-6 py-2 text-[13px] border cursor-pointer font-bold text-white relative overflow-hidden"
                     style={{
                       background: logOffDialog === 'logoff'
                         ? 'linear-gradient(180deg, #3a7fd4 0%, #1244a8 100%)'
@@ -278,7 +286,7 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
                     {logOffDialog === 'logoff' ? '🔒 Log Off' : '⚡ Turn Off'}
                   </motion.button>
                   <motion.button
-                    className="px-6 py-2 text-[11px] border border-[#888] cursor-pointer text-[#333]"
+                    className="px-6 py-2 text-[13px] border border-[#888] cursor-pointer text-[#333]"
                     style={{ background: 'linear-gradient(180deg, #ece9d8 0%, #d4d0c8 100%)', minWidth: 90 }}
                     onClick={() => setLogOffDialog(null)}
                     initial={{ opacity: 0, y: 10 }}
@@ -307,7 +315,7 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             /><motion.div
               className="absolute left-0 z-[49] rounded-t-lg overflow-hidden flex flex-col"
-              style={{ bottom: 'calc(30px + env(safe-area-inset-bottom, 0px))', background: '#ece9d8', border: '2px solid #0a246a', boxShadow: '4px -4px 18px rgba(0,0,0,0.5)', width: 'min(280px, 100vw)', maxHeight: 'calc(100dvh - 34px)' }}
+              style={{ bottom: 'calc(36px + env(safe-area-inset-bottom, 0px))', background: '#ece9d8', border: '2px solid #0a246a', boxShadow: '4px -4px 18px rgba(0,0,0,0.5)', width: 'min(300px, 100vw)', maxHeight: 'calc(100dvh - 40px)' }}
               initial={{ y: 20, opacity: 0, scaleY: 0.8 }}
               animate={{ y: 0,  opacity: 1, scaleY: 1   }}
               exit={{    y: 20, opacity: 0, scaleY: 0.8 }}
@@ -322,7 +330,7 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
                 </div>
                 <div>
                   <div className="text-white font-bold text-xs">Nischal Bhandari</div>
-                  <div className="text-blue-200 text-[10px]">IT Professional</div>
+                  <div className="text-blue-200 text-[12px]">IT Professional</div>
                 </div>
               </div>
               <div className="h-[2px] bg-gradient-to-r from-orange-400 via-orange-300 to-transparent" />
@@ -330,18 +338,18 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
               {/* Search bar */}
               <div className="px-2 py-1.5 border-b border-[#c0bdb0]" style={{ background: '#dde4f0' }}>
                 <div className="flex items-center gap-1 bg-white border border-[#999] px-2 py-0.5">
-                  <span className="text-[10px] text-[#888]">🔍</span>
+                  <span className="text-[12px] text-[#888]">🔍</span>
                   <input
                     type="text"
                     placeholder="Search apps..."
                     value={startSearch}
                     onChange={(e) => setStartSearch(e.target.value)}
-                    className="flex-1 text-[10px] outline-none bg-transparent"
+                    className="flex-1 text-[12px] outline-none bg-transparent"
                     autoComplete="off"
                     aria-label="Search start menu"
                   />
                   {startSearch && (
-                    <button onClick={() => setStartSearch('')} className="text-[10px] text-[#888] hover:text-black">✕</button>
+                    <button onClick={() => setStartSearch('')} className="text-[12px] text-[#888] hover:text-black">✕</button>
                   )}
                 </div>
               </div>
@@ -350,16 +358,16 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
               <div className="flex flex-1 overflow-hidden min-h-0">
                 {/* Left - pinned apps */}
                 <div className="flex-1 border-r border-[#c0bdb0] py-1 overflow-y-auto">
-                  <div className="text-[9px] font-bold uppercase px-3 py-1 text-[#555]">
+                  <div className="text-[12px] font-bold uppercase px-3 py-1 text-[#555]">
                     {startSearch ? `Results (${filteredMenuItems.length})` : 'Open'}
                   </div>
                   {filteredMenuItems.length === 0 && (
-                    <div className="px-3 py-2 text-[10px] text-[#888] italic">No apps found</div>
+                    <div className="px-3 py-2 text-[12px] text-[#888] italic">No apps found</div>
                   )}
                   {filteredMenuItems.map((item, i) => (
                     <motion.div
                       key={item.id}
-                      className="flex items-center gap-3 px-3 py-1.5 cursor-pointer text-[11px] hover:bg-[#316ac5] hover:text-white transition-colors"
+                      className="flex items-center gap-3 px-3 py-1.5 cursor-pointer text-[13px] hover:bg-[#316ac5] hover:text-white transition-colors"
                       onClick={() => { openWindow(item.id); setStartOpen(false); }}
                       initial={{ x: -20, opacity: 0 }}
                       animate={{ x: 0,   opacity: 1  }}
@@ -372,7 +380,7 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
                 </div>
                 {/* Right - system places */}
                 <div className="w-[110px] py-1 bg-[#dde4f0]">
-                  <div className="text-[9px] font-bold uppercase px-2 py-1 text-[#555]">System</div>
+                  <div className="text-[12px] font-bold uppercase px-2 py-1 text-[#555]">System</div>
                   {([  
                     { label: 'My Documents', id: 'projects'  as WindowId },
                     { label: 'My Computer',  id: 'about'     as WindowId },
@@ -381,7 +389,7 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
                     { label: 'Run...',       id: 'terminal'  as WindowId },
                   ] as { label: string; id: WindowId }[]).map(({ label, id }) => (
                     <div key={label}
-                      className="px-2 py-1.5 text-[10px] cursor-pointer hover:bg-[#316ac5] hover:text-white transition-colors truncate"
+                      className="px-2 py-1.5 text-[12px] cursor-pointer hover:bg-[#316ac5] hover:text-white transition-colors truncate"
                       onClick={() => { openWindow(id); setStartOpen(false); }}>
                       {label}
                     </div>
@@ -390,7 +398,7 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
                   <a
                     href="/nischal-bhandari-cv.pdf"
                     download="Nischal-Bhandari-CV.pdf"
-                    className="flex items-center gap-1 px-2 py-1.5 text-[10px] cursor-pointer hover:bg-[#316ac5] hover:text-white transition-colors no-underline"
+                    className="flex items-center gap-1 px-2 py-1.5 text-[12px] cursor-pointer hover:bg-[#316ac5] hover:text-white transition-colors no-underline"
                     style={{ color: 'inherit' }}
                     onClick={() => setStartOpen(false)}
                     aria-label="Download CV PDF"
@@ -402,7 +410,7 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
 
               {/* Footer */}
               <div className="h-[2px] bg-gradient-to-r from-gray-400 to-transparent" />
-              <div className="flex justify-between items-center px-3 py-1.5 text-[10px]"
+              <div className="flex justify-between items-center px-3 py-1.5 text-[12px]"
                 style={{ background: 'linear-gradient(180deg, #3b87d4 0%, #1a4a8d 100%)' }}>
                 <span className="text-blue-200 cursor-pointer hover:underline">📄 All Programs ▶</span>
                 <div className="flex gap-3">
@@ -430,8 +438,8 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
       {/* ── Taskbar ── */}
       <motion.div
         className="absolute bottom-0 left-0 right-0 flex items-center z-[50] border-t border-[#4a84d8] xp-taskbar"
-        style={{ background: 'linear-gradient(180deg, var(--tk-from) 0%, var(--tk-to) 100%)', minHeight: 30 }}
-        initial={{ y: 30 }} animate={{ y: 0 }}
+        style={{ background: 'linear-gradient(180deg, var(--tk-from) 0%, var(--tk-to) 100%)', minHeight: 36 }}
+        initial={{ y: 36 }} animate={{ y: 0 }}
         transition={{ delay: 0.2, type: 'spring', stiffness: 120 }}
       >
         {/* START button */}
@@ -459,7 +467,7 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
             <div className="rounded-[1px] bg-blue-400  w-[5px] h-[5px]" />
             <div className="rounded-[1px] bg-yellow-300 w-[5px] h-[5px]" />
           </div>
-          <span className="uppercase tracking-wider text-[11px]">START</span>
+          <span className="uppercase tracking-wider text-[13px]">START</span>
         </motion.div>
 
         {/* Separator */}
@@ -468,7 +476,7 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
         {/* Quick Launch */}
         <div className="flex items-center gap-0.5 flex-shrink-0 pr-1">
           <motion.button
-            className="w-[22px] h-[22px] flex items-center justify-center rounded-sm cursor-pointer text-[13px]"
+            className="w-[26px] h-[26px] flex items-center justify-center rounded-sm cursor-pointer text-[14px]"
             style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)' }}
             title="Show Desktop (Ctrl+D)"
             aria-label="Show Desktop"
@@ -491,7 +499,7 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
               return (
                 <motion.button
                   key={w.id}
-                  className="h-[22px] flex items-center gap-1 rounded-sm px-1.5 cursor-pointer text-white text-[10px] whitespace-nowrap max-w-[140px] min-w-[50px] overflow-hidden"
+                  className="h-[28px] flex items-center gap-1 rounded-sm px-1.5 cursor-pointer text-white text-[12px] whitespace-nowrap max-w-[150px] min-w-[50px] overflow-hidden"
                   style={{
                     background: isActive
                       ? 'rgba(0,0,0,0.35)'
@@ -510,7 +518,7 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
                   whileHover={{ backgroundColor: 'rgba(255,255,255,0.25)' }}
                 >
                   <span className="flex-shrink-0">{w.icon}</span>
-                  <span className="truncate text-[9px]">{w.title.split('-')[0].trim()}</span>
+                  <span className="truncate text-[12px]">{w.title.split('-')[0].trim()}</span>
                 </motion.button>
               );
             })}
@@ -521,10 +529,10 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
         <div className="flex items-center h-full flex-shrink-0">
           <div className="flex items-center gap-1.5 px-2 h-full border-l border-white/20"
             style={{ background: 'rgba(0,0,0,0.18)' }}>
-            <span className="text-[12px] opacity-75 cursor-default" title="Network" aria-label="Network status" role="img">📶</span>
+            <span className="text-[13px] opacity-75 cursor-default" title="Network" aria-label="Network status" role="img">📶</span>
             {weather?.temp !== null && weather && (
               <span
-                className="text-[10px] opacity-85 cursor-default leading-none"
+                className="text-[12px] opacity-85 cursor-default leading-none"
                 title={`${weather.label} · Pokhara, Nepal`}
                 aria-label={`Weather: ${weather.label}, ${weather.temp}°C`}
               >
@@ -532,7 +540,7 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
               </span>
             )}
             <motion.button
-              className="text-[12px] opacity-75 cursor-pointer bg-transparent border-none p-0 leading-none"
+              className="text-[13px] opacity-75 cursor-pointer bg-transparent border-none p-0 leading-none"
               title={muted ? 'Unmute sounds' : 'Mute sounds'}
               aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
               onClick={toggleMute}
@@ -541,10 +549,10 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
             >
               {muted ? '🔇' : '🔊'}
             </motion.button>
-            <span className="text-[12px] opacity-75 cursor-default" title="Power" aria-label="Power status" role="img">⚡</span>
+            <span className="text-[13px] opacity-75 cursor-default" title="Power" aria-label="Power status" role="img">⚡</span>
           </div>
           <div
-            className="flex flex-col items-center justify-center px-3 h-full text-white text-[10px] leading-tight border-l border-white/20 cursor-default"
+            className="flex flex-col items-center justify-center px-3 h-full text-white text-[12px] leading-tight border-l border-white/20 cursor-default"
             style={{ background: 'rgba(0,0,0,0.12)', minWidth: 58 }}
             title={new Date().toLocaleDateString()}
           >
@@ -594,7 +602,7 @@ export default function Taskbar({ onLogOff }: TaskbarProps) {
                 ) : (
                   <div
                     key={i}
-                    className={`px-3 py-1 text-[11px] ${item.disabled ? 'text-[#aaa] cursor-default' : 'cursor-pointer hover:bg-[#316ac5] hover:text-white'}`}
+                    className={`px-3 py-1 text-[13px] ${item.disabled ? 'text-[#aaa] cursor-default' : 'cursor-pointer hover:bg-[#316ac5] hover:text-white'}`}
                     onClick={(e) => { e.stopPropagation(); if (!item.disabled) item.action(); }}
                   >
                     {item.label}

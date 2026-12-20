@@ -2,8 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 import PwaRegistrar from '@/components/PwaRegistrar';
+import { profile } from '@/data/portfolio';
 
-const siteUrl = "https://nischalbhandari9825.com.np";
+const siteUrl = profile.siteUrl;
 
 export const metadata: Metadata = {
   title: "Nischal Bhandari — Full Stack Developer & IT Professional",
@@ -64,13 +65,11 @@ export const viewport: Viewport = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Nischal Bhandari",
+  name: profile.name,
   jobTitle: "Full Stack Developer & IT Professional",
   url: siteUrl,
-  sameAs: [
-    "https://github.com/Nischal00",
-    "https://www.linkedin.com/in/nischal-bhandari-708b712a3/",
-  ],
+  email: profile.email,
+  sameAs: [profile.github, profile.linkedin],
 };
 
 export default function RootLayout({

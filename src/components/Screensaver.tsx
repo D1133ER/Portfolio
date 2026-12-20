@@ -120,7 +120,7 @@ function HackerTerminal() {
 
   return (
     <div
-      className="absolute bottom-[52px] left-[28px] font-mono text-[11px] leading-[1.75] pointer-events-none select-none"
+      className="absolute bottom-[52px] left-[28px] font-mono text-[13px] leading-[1.75] pointer-events-none select-none"
       style={{ color: '#00ff41', textShadow: '0 0 8px #00ff41aa', zIndex: 3 }}
     >
       {visibleLines.map((line, i) => (
@@ -197,7 +197,7 @@ function BouncingBox() {
 
   return (
     <div
-      className="absolute font-mono font-bold text-[12px] flex items-center gap-2 px-3 pointer-events-none select-none"
+      className="absolute font-mono font-bold text-[13px] flex items-center gap-2 px-3 pointer-events-none select-none"
       style={{
         left:       pos.x,
         top:        pos.y,
@@ -214,7 +214,7 @@ function BouncingBox() {
       <span style={{ textShadow: '0 0 10px #00ff41' }}>▶</span>
       <div>
         <div style={{ textShadow: '0 0 8px #00ff41' }}>NISCHAL.EXE</div>
-        <div className="text-[9px] opacity-60 tracking-widest">RUNNING...</div>
+        <div className="text-[12px] opacity-60 tracking-widest">RUNNING...</div>
       </div>
     </div>
   );
@@ -264,7 +264,6 @@ export default function Screensaver() {
       events.forEach((e) => window.removeEventListener(e, resetIdle));
       clearTimeout(idleRef.current);
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -295,7 +294,7 @@ export default function Screensaver() {
 
           {/* 5 — Top-right status badge */}
           <div
-            className="absolute top-3 right-4 font-mono text-[10px] leading-[1.6] pointer-events-none select-none"
+            className="absolute top-3 right-4 font-mono text-[12px] leading-[1.6] pointer-events-none select-none"
             style={{ color: '#00ff41', textShadow: '0 0 6px #00ff41aa', zIndex: 6, opacity: 0.8 }}
           >
             <div><GlitchLabel text="SYS: NISCHAL_OS v2026.0" /></div>
@@ -305,7 +304,7 @@ export default function Screensaver() {
           {/* 6 — Wake hint */}
           <div
             className="absolute bottom-[38px] w-full text-center font-mono pointer-events-none"
-            style={{ color: '#00ff4155', fontSize: 10, letterSpacing: '0.2em', zIndex: 6 }}
+            style={{ color: '#00ff4155', fontSize: 12, letterSpacing: '0.2em', zIndex: 6 }}
           >
             MOVE MOUSE OR PRESS ANY KEY TO WAKE
           </div>

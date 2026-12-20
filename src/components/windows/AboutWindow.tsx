@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import XPWindow from '../XPWindow';
+import { profile } from '@/data/portfolio';
 import { jobData, technicalSkills } from '@/data/portfolio';
 
 type Tab = 'General' | 'Career' | 'Skills';
@@ -25,7 +26,7 @@ export default function AboutWindow() {
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-4 py-1 text-[11px] transition-colors border-t border-x cursor-pointer ${
+            className={`px-4 py-1 text-[13px] transition-colors border-t border-x cursor-pointer ${
               activeTab === tab
                 ? 'bg-[#ece9d8] border-[#b8b5a8] font-bold -mb-px z-10 relative'
                 : 'bg-[#d4d0c8] border-[#b8b5a8] text-[#444] hover:bg-[#dddad3]'
@@ -58,6 +59,7 @@ export default function AboutWindow() {
                     NB
                   </div>
                 ) : (
+                  // eslint-disable-next-line @next/next/no-img-element -- local avatar with graceful fallback to initials
                   <img
                     src="/avatar.jpg"
                     alt="Nischal Bhandari"
@@ -66,8 +68,8 @@ export default function AboutWindow() {
                   />
                 )}
               </motion.div>
-              <p className="text-[9px] text-[#666] mt-1">Status:</p>
-              <p className="text-[10px] font-bold" style={{ color: '#008000' }}>
+              <p className="text-[12px] text-[#666] mt-1">Status:</p>
+              <p className="text-[12px] font-bold" style={{ color: '#008000' }}>
                 Online &amp; Active
               </p>
             </div>
@@ -75,40 +77,40 @@ export default function AboutWindow() {
             {/* Details */}
             <div className="flex-1 min-w-0 space-y-2">
               <motion.div initial={{ x: 15, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.15 }}>
-                <h2 className="text-[13px] font-bold leading-tight" style={{ color: '#0a246a' }}>
+                <h2 className="text-[14px] font-bold leading-tight" style={{ color: '#0a246a' }}>
                   IT Graduate &amp; Developer
                 </h2>
-                <p className="text-[9.5px] italic text-[#666] mt-0.5">
+                <p className="text-[12px] italic text-[#666] mt-0.5">
                   Redefining the digital frontier since 2019.
                 </p>
               </motion.div>
 
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.25 }}>
-                <p className="text-[10px] underline cursor-default mb-0.5" style={{ color: '#0a246a' }}>
+                <p className="text-[12px] underline cursor-default mb-0.5" style={{ color: '#0a246a' }}>
                   Philosophy
                 </p>
-                <p className="text-[9px] text-[#333] leading-relaxed">
+                <p className="text-[12px] text-[#333] leading-relaxed">
                   Bridging full-stack development and IT infrastructure. Focused on clean interfaces,
                   robust systems, and quality-driven engineering across every layer of the stack.
                 </p>
               </motion.div>
 
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.32 }}>
-                <p className="text-[10px] underline cursor-default mb-1" style={{ color: '#0a246a' }}>
+                <p className="text-[12px] underline cursor-default mb-1" style={{ color: '#0a246a' }}>
                   System
                 </p>
                 <div className="space-y-0.5">
-                  <div className="flex text-[9.5px]">
+                  <div className="flex text-[12px]">
                     <span className="w-[72px] text-[#777]">Location:</span>
-                    <span className="font-bold text-[#1a1a1a]">Pokhara, Nepal</span>
+                    <span className="font-bold text-[#1a1a1a]">{profile.location}</span>
                   </div>
-                  <div className="flex text-[9.5px]">
+                  <div className="flex text-[12px]">
                     <span className="w-[72px] text-[#777]">Graduated:</span>
                     <span className="font-bold text-[#1a1a1a]">2024</span>
                   </div>
-                  <div className="flex text-[9.5px]">
+                  <div className="flex text-[12px]">
                     <span className="w-[72px] text-[#777]">Availability:</span>
-                    <span className="font-bold" style={{ color: '#008000' }}>Open to Opportunities</span>
+                    <span className="font-bold" style={{ color: '#008000' }}>{profile.availability}</span>
                   </div>
                 </div>
               </motion.div>
@@ -118,9 +120,9 @@ export default function AboutWindow() {
           {/* Footer — CV download on left, standard XP buttons on right */}
           <div className="flex items-center justify-between">
             <motion.a
-              href="/nischal-bhandari-cv.pdf"
+              href={profile.cvPath}
               download="Nischal-Bhandari-CV.pdf"
-              className="flex items-center gap-1.5 px-4 py-0.5 text-[10px] border border-[#888] no-underline"
+              className="flex items-center gap-1.5 px-4 py-0.5 text-[12px] border border-[#888] no-underline"
               style={{
                 background: 'linear-gradient(180deg, #ece9d8 0%, #d4d0c8 100%)',
                 color: '#0a246a',
@@ -135,20 +137,20 @@ export default function AboutWindow() {
 
             <div className="flex gap-1.5">
               <button
-                className="px-5 py-0.5 text-[10px] border border-[#888] hover:bg-[#e0ddd5] active:bg-[#c8c5be] cursor-pointer"
+                className="px-5 py-0.5 text-[12px] border border-[#888] hover:bg-[#e0ddd5] active:bg-[#c8c5be] cursor-pointer"
                 style={{ background: 'linear-gradient(180deg, #ece9d8 0%, #d4d0c8 100%)', minWidth: 64 }}
               >
                 OK
               </button>
               <button
-                className="px-5 py-0.5 text-[10px] border border-[#888] hover:bg-[#e0ddd5] active:bg-[#c8c5be] cursor-pointer"
+                className="px-5 py-0.5 text-[12px] border border-[#888] hover:bg-[#e0ddd5] active:bg-[#c8c5be] cursor-pointer"
                 style={{ background: 'linear-gradient(180deg, #ece9d8 0%, #d4d0c8 100%)', minWidth: 64 }}
               >
                 Cancel
               </button>
               <button
                 disabled
-                className="px-5 py-0.5 text-[10px] border border-[#ccc] opacity-50 cursor-not-allowed"
+                className="px-5 py-0.5 text-[12px] border border-[#ccc] opacity-50 cursor-not-allowed"
                 style={{ background: 'linear-gradient(180deg, #ece9d8 0%, #d4d0c8 100%)', minWidth: 64 }}
               >
                 Apply
@@ -161,7 +163,7 @@ export default function AboutWindow() {
       {/* ── Career Tab ── */}
       {activeTab === 'Career' && (
         <div className="pt-3 space-y-2">
-          <p className="text-[9px] font-bold text-[#003cad] uppercase tracking-widest mb-2">Work History</p>
+          <p className="text-[12px] font-bold text-[#003cad] uppercase tracking-widest mb-2">Work History</p>
           {careerItems.map((job, i) => (
             <motion.div
               key={`${job.company}-${i}`}
@@ -173,8 +175,8 @@ export default function AboutWindow() {
             >
               <span className="text-base leading-none mt-0.5 flex-shrink-0">{job.icon}</span>
               <div className="flex-1 min-w-0">
-                <div className="text-[10px] font-bold text-[#003cad] leading-tight">{job.role}</div>
-                <div className="text-[9px] text-[#434655] mt-0.5">
+                <div className="text-[12px] font-bold text-[#003cad] leading-tight">{job.role}</div>
+                <div className="text-[12px] text-[#434655] mt-0.5">
                   {job.company} · <span className="text-[#737687]">{job.period}</span>
                 </div>
               </div>
@@ -186,10 +188,10 @@ export default function AboutWindow() {
       {/* ── Skills Tab ── */}
       {activeTab === 'Skills' && (
         <div className="pt-3 space-y-2.5">
-          <p className="text-[9px] font-bold text-[#003cad] uppercase tracking-widest mb-3">Technical Skills</p>
+          <p className="text-[12px] font-bold text-[#003cad] uppercase tracking-widest mb-3">Technical Skills</p>
           {technicalSkills.map((skill, i) => (
             <div key={skill.name} className="flex items-center gap-3">
-              <span className="text-[10px] text-[#434655] font-medium w-28 flex-shrink-0">{skill.name}</span>
+              <span className="text-[12px] text-[#434655] font-medium w-28 flex-shrink-0">{skill.name}</span>
               <div className="flex-1 rounded-full h-2 overflow-hidden" style={{ background: '#e6e3d2' }}>
                 <motion.div
                   className="h-2 rounded-full"
@@ -199,7 +201,7 @@ export default function AboutWindow() {
                   transition={{ delay: 0.1 + i * 0.06, duration: 0.7, ease: 'easeOut' }}
                 />
               </div>
-              <span className="text-[9px] font-bold text-[#003cad] w-7 text-right flex-shrink-0">
+              <span className="text-[12px] font-bold text-[#003cad] w-7 text-right flex-shrink-0">
                 {skill.level}%
               </span>
             </div>
@@ -208,7 +210,7 @@ export default function AboutWindow() {
             {technicalSkills.slice(0, 6).map((skill, i) => (
               <motion.span
                 key={skill.name}
-                className="inline-block text-white text-[8px] px-2 py-0.5 rounded-full font-bold"
+                className="inline-block text-white text-[12px] px-2 py-0.5 rounded-full font-bold"
                 style={{ background: '#003cad' }}
                 initial={{ opacity: 0, scale: 0 }}
                 animate={{ opacity: 1, scale: 1 }}

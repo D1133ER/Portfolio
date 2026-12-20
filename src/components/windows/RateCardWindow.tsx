@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import XPWindow from '../XPWindow';
+import { profile } from '@/data/portfolio';
 
 const SERVICES = [
   {
@@ -62,7 +63,7 @@ const SERVICES = [
   },
 ];
 
-const CONTACT = { email: 'nischalbhandari11@gmail.com', location: 'Pokhara, Nepal', availability: 'Open to remote & hybrid' };
+const CONTACT = { email: profile.email, location: profile.location, availability: 'Open to remote & hybrid' };
 
 export default function RateCardWindow() {
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
@@ -98,12 +99,12 @@ export default function RateCardWindow() {
           style={{ background: 'linear-gradient(180deg, #dde4f0 0%, #c8d8f5 100%)' }}>
           <span className="text-2xl">💼</span>
           <div className="flex-1">
-            <div className="font-bold text-[12px] text-[#0a246a]">Nischal Bhandari — Services & Rates</div>
-            <div className="text-[10px] text-[#555]">
+            <div className="font-bold text-[13px] text-[#0a246a]">Nischal Bhandari — Services & Rates</div>
+            <div className="text-[12px] text-[#555]">
               IT Professional · Full Stack Dev · German Instructor · Business Developer
             </div>
           </div>
-          <div className="text-[9px] text-right">
+          <div className="text-[12px] text-right">
             <div className="font-bold text-green-700">🟢 Available</div>
             <div className="text-[#555]">Pokhara, Nepal</div>
           </div>
@@ -123,9 +124,9 @@ export default function RateCardWindow() {
                 onClick={() => setActiveIdx(activeIdx === i ? null : i)}
               >
                 <span className="text-base">{svc.icon}</span>
-                <span className="font-bold text-[11px] flex-1 text-[#0a246a]">{svc.category}</span>
-                <span className="text-[9px] text-[#888]">{svc.items.length} services</span>
-                <span className="text-[10px] text-[#888] ml-1">{activeIdx === i ? '▲' : '▼'}</span>
+                <span className="font-bold text-[13px] flex-1 text-[#0a246a]">{svc.category}</span>
+                <span className="text-[12px] text-[#888]">{svc.items.length} services</span>
+                <span className="text-[12px] text-[#888] ml-1">{activeIdx === i ? '▲' : '▼'}</span>
               </button>
 
               {activeIdx === i && (
@@ -136,7 +137,7 @@ export default function RateCardWindow() {
                   className="overflow-hidden border border-t-0 border-[#b8b5a8]"
                   style={{ background: '#fafaf8' }}
                 >
-                  <table className="w-full text-[10px]">
+                  <table className="w-full text-[12px]">
                     <thead>
                       <tr style={{ background: svc.color }}>
                         <th className="text-left py-1 px-3 text-white font-bold">Service</th>
@@ -165,14 +166,14 @@ export default function RateCardWindow() {
 
         {/* CTA */}
         <div className="border-2 border-[#1244a8] p-3" style={{ background: 'linear-gradient(180deg, #dde4f0 0%, #c8d8f5 100%)' }}>
-          <div className="font-bold text-[11px] text-[#0a246a] mb-2">📬 Ready to work together?</div>
+          <div className="font-bold text-[13px] text-[#0a246a] mb-2">📬 Ready to work together?</div>
           <div className="flex items-center gap-2 flex-wrap">
             <div className="flex-1 min-w-[160px]">
-              <div className="text-[10px] mb-1">📧 {CONTACT.email}</div>
-              <div className="text-[10px] text-[#555]">📍 {CONTACT.location} · {CONTACT.availability}</div>
+              <div className="text-[12px] mb-1">📧 {CONTACT.email}</div>
+              <div className="text-[12px] text-[#555]">📍 {CONTACT.location} · {CONTACT.availability}</div>
             </div>
             <motion.button
-              className="px-4 py-1.5 text-[10px] font-bold text-white border border-[#0a246a] cursor-pointer"
+              className="px-4 py-1.5 text-[12px] font-bold text-white border border-[#0a246a] cursor-pointer"
               style={{ background: copied ? '#2e7d32' : '#1244a8' }}
               whileHover={{ filter: 'brightness(1.12)' }}
               whileTap={{ scale: 0.95 }}
@@ -183,7 +184,7 @@ export default function RateCardWindow() {
           </div>
         </div>
 
-        <div className="mt-2 text-[9px] text-[#888] text-center">
+        <div className="mt-2 text-[12px] text-[#888] text-center">
           * Rates are indicative and vary based on scope and complexity. Contact for a custom quote.
         </div>
       </div>

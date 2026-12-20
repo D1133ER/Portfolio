@@ -1,26 +1,81 @@
 /* ─────────────────────────────────────────────────────────────────────────────
  * Nischal Portfolio — Service Worker
  * Strategy:
- *   • API routes  → network-only (always fresh)
- *   • Everything  → cache-first, fallback to network, cache on response
+ *   • API routes            → network-only (always fresh)
+ *   • Navigations / HTML    → network-first, fallback to cached shell / offline
+ *   • Hashed build assets   → cache-first (safe: filenames change per build)
+ *   • Other same-origin GET → network-first with cache fallback
  * ────────────────────────────────────────────────────────────────────────────*/
 
-const CACHE_NAME    = 'nischal-portfolio-v1';
+const CACHE_NAME    = 'nischal-portfolio-v2';
 const OFFLINE_URL   = '/';
-
-/** Assets pre-cached on SW install */
-const PRECACHE = [
+const PRECACHE      = [
   '/',
   '/nischal-bhandari-cv.pdf',
   '/avatar.jpg',
-  '/wallpapers/gurucool-logic-imagination.png',
+  '/wallpapers/gurucool-logic-imagination.webp',
 ];
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function isCacheable(response) {
+  return response && response.ok && response.type === 'basic';
+}
+
+function cacheResponse(request, response) {
+  if (!isCacheable(response)) return;
+  const clone = response.clone();
+  caches.open(CACHE_NAME)
+    .then((cache) => cache.put(request, clone))
+    .catch(() => { /* quota exceeded or storage disabled — ignore */ });
+}
+
+async function fetchAndCache(request) {
+  const response = await fetch(request);
+  cacheResponse(request, response);
+  return response;
+}
+
+async function networkFirst(request, offlineFallback) {
+  try {
+    return await fetchAndCache(request);
+  } catch {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+    if (offlineFallback) {
+      const shell = await caches.match(OFFLINE_URL);
+      if (shell) return shell;
+      return new Response('Offline — open the portfolio online to continue.', {
+        status: 503,
+        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+      });
+    }
+    return new Response(JSON.stringify({ error: 'Offline' }), {
+      status: 503,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+}
+
+async function cacheFirst(request) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+  return fetchAndCache(request);
+}
 
 // ── Install ───────────────────────────────────────────────────────────────────
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE.map((u) => new Request(u, { cache: 'reload' }))))
+      .then((cache) => Promise.all(
+        PRECACHE.map(async (url) => {
+          try {
+            const response = await fetch(new Request(url, { cache: 'reload' }));
+            if (isCacheable(response)) await cache.put(url, response);
+          } catch {
+            // Precache is best-effort — a missing asset should not block install.
+          }
+        }),
+      ))
       .then(() => self.skipWaiting()),
   );
 });
@@ -44,34 +99,28 @@ self.addEventListener('fetch', (event) => {
   // Skip non-GET and cross-origin requests
   if (request.method !== 'GET' || url.origin !== location.origin) return;
 
-  // API routes — always hit the network
+  // API routes — always hit the network (never serve stale API data)
   if (url.pathname.startsWith('/api/')) {
-    event.respondWith(
-      fetch(request).catch(() =>
-        new Response(JSON.stringify({ error: 'Offline' }), {
-          status: 503,
-          headers: { 'Content-Type': 'application/json' },
-        }),
-      ),
-    );
+    event.respondWith(networkFirst(request, false));
     return;
   }
 
-  // Everything else — cache-first, update in background
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request).then((response) => {
-        if (response.ok && response.type === 'basic') {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-        }
-        return response;
-      });
+  // Hashed Next.js build assets — safe to serve cache-first
+  if (url.pathname.startsWith('/_next/static/')) {
+    event.respondWith(cacheFirst(request));
+    return;
+  }
 
-      return cached ?? networkFetch.catch(() =>
-        caches.match(OFFLINE_URL) ??
-        new Response('Offline — open the portfolio online to continue.', { status: 503 }),
-      );
-    }),
-  );
+  // Navigations / HTML — prefer fresh network response, fall back to cached shell
+  const isNavigation =
+    request.mode === 'navigate' ||
+    (request.headers.get('accept') || '').includes('text/html');
+
+  if (isNavigation) {
+    event.respondWith(networkFirst(request, true));
+    return;
+  }
+
+  // Everything else (images, fonts, PDF, manifest) — network-first, cache fallback
+  event.respondWith(networkFirst(request, false));
 });

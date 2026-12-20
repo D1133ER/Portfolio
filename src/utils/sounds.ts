@@ -5,7 +5,28 @@
 import { ls, STORAGE_KEYS } from './storage';
 
 let _muted = false;
+let _muteLoaded = false;
 let _ctx: AudioContext | null = null;
+const muteListeners = new Set<() => void>();
+
+function loadMutePreference() {
+  if (_muteLoaded) return;
+  _muteLoaded = true;
+  const saved = ls.get<string | null>(STORAGE_KEYS.MUTE, null);
+  if (saved !== null) _muted = saved === '1';
+}
+
+function notifyMuteListeners() {
+  muteListeners.forEach((listener) => listener());
+}
+
+/** Subscribe to mute-state changes (for useSyncExternalStore). */
+export function subscribeMute(listener: () => void): () => void {
+  muteListeners.add(listener);
+  return () => {
+    muteListeners.delete(listener);
+  };
+}
 
 function getCtx(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -25,17 +46,19 @@ function getCtx(): AudioContext | null {
 }
 
 export function getMuted() {
+  loadMutePreference();
   return _muted;
 }
 export function setMuted(v: boolean) {
   _muted = v;
+  _muteLoaded = true;
   ls.set(STORAGE_KEYS.MUTE, v ? '1' : '0');
+  notifyMuteListeners();
 }
 
-/** Call once on mount to load the saved mute preference. Returns the loaded value. */
+/** Load the saved mute preference (idempotent). Returns the current value. */
 export function initMute(): boolean {
-  const saved = ls.get<string | null>(STORAGE_KEYS.MUTE, null);
-  if (saved !== null) _muted = saved === '1';
+  loadMutePreference();
   return _muted;
 }
 

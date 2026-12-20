@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { profile } from "@/data/portfolio";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -6,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://nischalbhandari9825.com.np/sitemap.xml",
+    sitemap: `${profile.siteUrl}/sitemap.xml`,
   };
 }

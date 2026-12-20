@@ -55,8 +55,8 @@ function Btn({
         background: bg,
         border: '1px solid #888',
         boxShadow: '1px 1px 0 rgba(255,255,255,0.7) inset, -1px -1px 0 rgba(0,0,0,0.15) inset',
-        height: 26,
-        fontSize: 11,
+        height: 30,
+        fontSize: 13,
         fontWeight: 'bold',
         fontFamily: 'Tahoma,sans-serif',
         cursor: 'pointer',
@@ -144,8 +144,8 @@ export default function CalculatorWindow() {
         {/* Display */}
         <div style={{
           background: '#fff', border: '1px inset #888',
-          textAlign: 'right', padding: '2px 4px', fontSize: 18, fontFamily: 'Courier New,monospace',
-          marginBottom: 4, overflow: 'hidden', whiteSpace: 'nowrap', height: 32, lineHeight: '28px',
+          textAlign: 'right', padding: '2px 4px', fontSize: 22, fontFamily: 'Courier New,monospace',
+          marginBottom: 4, overflow: 'hidden', whiteSpace: 'nowrap', height: 36, lineHeight: '32px',
         }}>
           {display}
         </div>

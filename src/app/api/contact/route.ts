@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { profile } from '@/data/portfolio';
+
+export const runtime = 'nodejs';
 
 /**
  * ─────────────────────────────────────────────────────────────────────────────
@@ -120,19 +123,17 @@ function tooManyRequests(retryAfter: number, resetAt: number, scope: string) {
 }
 
 // ── Email delivery via Resend REST API ────────────────────────────────────────
+function isEmailConfigured(): boolean {
+  return Boolean(process.env.RESEND_API_KEY?.trim());
+}
+
 async function sendEmail(name: string, email: string, message: string): Promise<void> {
-  const apiKey     = process.env.RESEND_API_KEY;
-  const toEmail    = process.env.CONTACT_TO_EMAIL    || 'nischalbhandari11@gmail.com';
+  const apiKey     = process.env.RESEND_API_KEY?.trim();
+  const toEmail    = process.env.CONTACT_TO_EMAIL    || profile.email;
   const fromDomain = process.env.RESEND_FROM_DOMAIN  || 'onboarding@resend.dev';
 
   if (!apiKey) {
-    console.log('\n[Contact Form] ⚠️  RESEND_API_KEY not set — logging to console only.');
-    console.log('──────────────────────────────────────────');
-    console.log(`  Name:    ${name}`);
-    console.log(`  Email:   ${email}`);
-    console.log(`  Message: ${message}`);
-    console.log('──────────────────────────────────────────\n');
-    return;
+    throw new Error('Email delivery is not configured (RESEND_API_KEY missing).');
   }
 
   const htmlBody = `
@@ -157,7 +158,7 @@ async function sendEmail(name: string, email: string, message: string): Promise<
         <p style="color:#333;white-space:pre-wrap;margin:0;line-height:1.6;font-size:13px;">${escapeHtml(message)}</p>
       </div>
       <p style="color:#aaa;font-size:11px;margin-top:20px;text-align:center;border-top:1px solid #eee;padding-top:12px;">
-        Sent from <a href="https://nischalbhandari9825.com.np" style="color:#aaa;">nischalbhandari9825.com.np</a> portfolio contact form
+        Sent from <a href="${profile.siteUrl}" style="color:#aaa;">${profile.siteLabel}</a> portfolio contact form
       </p>
     </div>
   `;
@@ -189,25 +190,7 @@ function escapeHtml(s: string) {
 // ── Route handler ─────────────────────────────────────────────────────────────
 export async function POST(request: NextRequest) {
 
-  // ── Layer 1: Global rate limit ──────────────────────────────────────────────
-  const globalResult = globalLimiter.check('__global__');
-  if (globalResult.limited) {
-    return tooManyRequests(globalResult.retryAfter, globalResult.resetAt, 'global');
-  }
-
-  // ── Layer 2: Per-IP rate limit ──────────────────────────────────────────────
-  const ip = (
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip') ||
-    'unknown'
-  ).toLowerCase();
-
-  const ipResult = ipLimiter.check(ip);
-  if (ipResult.limited) {
-    return tooManyRequests(ipResult.retryAfter, ipResult.resetAt, 'ip');
-  }
-
-  // ── Parse + validate body ───────────────────────────────────────────────────
+  // ── Parse + validate body BEFORE consuming rate-limit tokens ───────────────
   let body: Record<string, unknown>;
   try {
     body = await request.json() as Record<string, unknown>;
@@ -227,8 +210,40 @@ export async function POST(request: NextRequest) {
   if (email.length > 320)
     return NextResponse.json({ error: 'Email is too long.' }, { status: 400 });
 
-  if (message && typeof message === 'string' && message.length > 5000)
+  if (typeof message !== 'string' || message.trim().length < 10)
+    return NextResponse.json({ error: 'Message must be at least 10 characters.' }, { status: 400 });
+  if (message.length > 5000)
     return NextResponse.json({ error: 'Message is too long (max 5000 chars).' }, { status: 400 });
+
+  // ── Fail loudly when email delivery is not configured ──────────────────────
+  // Never pretend a message was sent if it cannot be delivered, and never log PII.
+  if (!isEmailConfigured()) {
+    console.error('[Contact Form] RESEND_API_KEY is not set — refusing submission.');
+    return NextResponse.json(
+      {
+        error: `Contact form is temporarily unavailable. Please email me directly at ${profile.email}.`,
+      },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
+
+  // ── Layer 1: Global rate limit ──────────────────────────────────────────────
+  const globalResult = globalLimiter.check('__global__');
+  if (globalResult.limited) {
+    return tooManyRequests(globalResult.retryAfter, globalResult.resetAt, 'global');
+  }
+
+  // ── Layer 2: Per-IP rate limit ──────────────────────────────────────────────
+  const ip = (
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    request.headers.get('x-real-ip') ||
+    'unknown'
+  ).toLowerCase();
+
+  const ipResult = ipLimiter.check(ip);
+  if (ipResult.limited) {
+    return tooManyRequests(ipResult.retryAfter, ipResult.resetAt, 'ip');
+  }
 
   // ── Layer 3: Per-sender-email rate limit ────────────────────────────────────
   // Normalise email: lowercase, strip dots in Gmail local-part, strip +tags
@@ -242,7 +257,7 @@ export async function POST(request: NextRequest) {
   try {
     const cleanName    = name.trim();
     const cleanEmail   = email.trim();
-    const cleanMessage = ((message as string) || '').trim().slice(0, 5000);
+    const cleanMessage = message.trim().slice(0, 5000);
 
     await sendEmail(cleanName, cleanEmail, cleanMessage);
 

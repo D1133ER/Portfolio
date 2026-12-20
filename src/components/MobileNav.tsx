@@ -94,7 +94,7 @@ export default function MobileNav() {
             >
               {/* Drawer header */}
               <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
-                <span className="text-white font-bold text-[13px]">All Applications</span>
+                <span className="text-white font-bold text-[14px]">All Applications</span>
                 <button
                   onClick={() => setDrawerOpen(false)}
                   className="text-white/60 hover:text-white text-[18px] leading-none w-7 h-7 flex items-center justify-center"
@@ -120,7 +120,7 @@ export default function MobileNav() {
                         aria-label={`Open ${app.label}`}
                       >
                         <span className="text-2xl leading-none">{app.icon}</span>
-                        <span className="text-white text-[9px] text-center leading-tight font-medium">
+                        <span className="text-white text-[12px] text-center leading-tight font-medium">
                           {app.label}
                         </span>
                         {/* Green dot = currently open */}
@@ -140,7 +140,7 @@ export default function MobileNav() {
                     className="flex flex-col items-center gap-0.5 p-1"
                     aria-label={app.label}>
                     <span className="text-xl">{app.icon}</span>
-                    <span className="text-white/60 text-[8px]">{app.label}</span>
+                    <span className="text-white/60 text-[12px]">{app.label}</span>
                   </button>
                 ))}
               </div>
@@ -181,7 +181,7 @@ export default function MobileNav() {
           <motion.div
             className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-green-400 flex items-center justify-center"
             initial={{ scale: 0 }} animate={{ scale: 1 }}
-            style={{ fontSize: 9, fontWeight: 'bold', color: '#000' }}
+            style={{ fontSize: 12, fontWeight: 'bold', color: '#000' }}
           >
             {openWindowCount}
           </motion.div>

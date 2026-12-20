@@ -308,17 +308,17 @@ export default function PaintWindow() {
           {/* Action buttons */}
           <div className="flex gap-1 flex-shrink-0">
             <button onClick={undo} disabled={histIdx <= 0}
-              className="text-[10px] px-2 py-0.5 border border-[#999] disabled:opacity-40"
+              className="text-[12px] px-2 py-0.5 border border-[#999] disabled:opacity-40"
               style={{ background: 'linear-gradient(180deg,#ece9d8 0%,#d4d0c8 100%)' }}>
               ↩ Undo
             </button>
             <button onClick={handleClear}
-              className="text-[10px] px-2 py-0.5 border border-[#999]"
+              className="text-[12px] px-2 py-0.5 border border-[#999]"
               style={{ background: 'linear-gradient(180deg,#ece9d8 0%,#d4d0c8 100%)' }}>
               🗑 Clear
             </button>
             <button onClick={handleSave}
-              className="text-[10px] px-2 py-0.5 border border-[#999]"
+              className="text-[12px] px-2 py-0.5 border border-[#999]"
               style={{ background: 'linear-gradient(180deg,#ece9d8 0%,#d4d0c8 100%)' }}>
               💾 Save PNG
             </button>
@@ -352,7 +352,7 @@ export default function PaintWindow() {
           {/* Current colour swatch */}
           <div className="flex-shrink-0 flex items-center gap-1">
             <div className="w-7 h-7 border-2 border-[#555]" style={{ background: color }} title={`Current: ${color}`} />
-            <span className="text-[9px] text-[#333]">{color}</span>
+            <span className="text-[12px] text-[#333]">{color}</span>
           </div>
           <div className="h-6 w-px bg-[#888] flex-shrink-0" />
           {/* Palette swatches */}
@@ -375,7 +375,7 @@ export default function PaintWindow() {
           </div>
           {/* Custom colour input */}
           <div className="flex items-center gap-1 flex-shrink-0 ml-auto">
-            <span className="text-[9px] text-[#555]">Custom:</span>
+            <span className="text-[12px] text-[#555]">Custom:</span>
             <input type="color" value={color} onChange={(e) => setColor(e.target.value)}
               className="w-7 h-6 cursor-pointer border-0 p-0"
               style={{ background: 'none' }} aria-label="Custom colour picker" />

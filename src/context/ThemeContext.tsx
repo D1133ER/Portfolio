@@ -11,7 +11,7 @@
  * Only the Personalize dialog (Desktop.tsx) needs useTheme().
  */
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useSyncExternalStore, useCallback } from 'react';
 import { ls, STORAGE_KEYS } from '@/utils/storage';
 
 // ── Theme definition ──────────────────────────────────────────────────────────
@@ -115,18 +115,42 @@ function buildCssVars(t: XPTheme): string {
 }`.trim();
 }
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [themeId, setThemeId] = useState<ThemeId>(DEFAULT_THEME);
+// ── Persisted theme store (useSyncExternalStore) ──────────────────────────────
+const themeListeners = new Set<() => void>();
+let cachedThemeId: ThemeId | null = null;
 
-  // Hydrate from localStorage after mount
-  useEffect(() => {
+function subscribeTheme(listener: () => void): () => void {
+  themeListeners.add(listener);
+  return () => {
+    themeListeners.delete(listener);
+  };
+}
+
+function getThemeSnapshot(): ThemeId {
+  if (cachedThemeId === null) {
     const saved = ls.get<string>(STORAGE_KEYS.THEME, DEFAULT_THEME);
-    if (saved in THEMES) setThemeId(saved as ThemeId);
-  }, []);
+    cachedThemeId = saved in THEMES ? (saved as ThemeId) : DEFAULT_THEME;
+  }
+  return cachedThemeId;
+}
+
+function getServerThemeSnapshot(): ThemeId {
+  return DEFAULT_THEME;
+}
+
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  // Uses the server snapshot during SSR/hydration, then switches to the
+  // persisted theme on the client without a hydration mismatch.
+  const themeId = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot,
+  );
 
   const setTheme = useCallback((id: ThemeId) => {
-    setThemeId(id);
+    cachedThemeId = id;
     ls.set(STORAGE_KEYS.THEME, id);
+    themeListeners.forEach((listener) => listener());
   }, []);
 
   const theme = THEMES[themeId];

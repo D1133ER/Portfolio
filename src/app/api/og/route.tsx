@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { readFile } from 'fs/promises';
 import path from 'path';
+import { profile } from '@/data/portfolio';
 
 export const runtime = 'nodejs';
 export const revalidate = 86400;
@@ -72,6 +73,7 @@ export async function GET() {
           {/* Right — avatar or initials */}
           {avatarSrc ? (
             <div style={{ display: 'flex', width: 192, height: 232, flexShrink: 0, border: '3px solid rgba(255,255,255,0.35)', borderRadius: 6, overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.5)' }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- Satori (ImageResponse) requires plain <img> */}
               <img src={avatarSrc} alt="Nischal Bhandari" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} />
             </div>
           ) : (
@@ -88,7 +90,7 @@ export async function GET() {
             <div style={{ display: 'flex', width: 8, height: 8, borderRadius: '50%', background: '#2ecc71' }} />
             <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 17 }}>Open to Opportunities · Pokhara, Nepal</span>
           </div>
-          <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 17 }}>nischalbhandari9825.com.np</span>
+          <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 17 }}>{profile.siteLabel}</span>
         </div>
 
       </div>

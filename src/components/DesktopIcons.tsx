@@ -193,7 +193,7 @@ export default function DesktopIcons({ sortMode }: { sortMode?: IconSortMode }) 
               {/* Badge showing number of recycled items on the bin */}
               {isRecycle && recycledIds.length > 0 && (
                 <span
-                  className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white text-[8px] font-bold flex items-center justify-center leading-none"
+                  className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white text-[12px] font-bold flex items-center justify-center leading-none"
                   style={{ lineHeight: 1 }}
                 >
                   {recycledIds.length}
@@ -201,7 +201,7 @@ export default function DesktopIcons({ sortMode }: { sortMode?: IconSortMode }) 
               )}
             </motion.span>
             <span
-              className="text-white text-[10px] text-center leading-tight select-none w-full"
+              className="text-white text-[12px] text-center leading-tight select-none w-full"
               style={{ textShadow: '1px 1px 2px #000, 0 0 4px #000' }}
             >
               {item.label}
@@ -240,7 +240,7 @@ export default function DesktopIcons({ sortMode }: { sortMode?: IconSortMode }) 
                   <div key={i} className="h-px bg-[#b0ada0] mx-1 my-0.5" />
                 ) : (
                   <div key={i}
-                    className="px-3 py-1 text-[11px] cursor-pointer hover:bg-[#316ac5] hover:text-white"
+                    className="px-3 py-1 text-[13px] cursor-pointer hover:bg-[#316ac5] hover:text-white"
                     onClick={(e) => { e.stopPropagation(); item.action(); }}>
                     {item.label}
                   </div>
@@ -280,17 +280,17 @@ export default function DesktopIcons({ sortMode }: { sortMode?: IconSortMode }) 
             >
               {/* Title bar — draggable */}
               <div
-                className="h-[26px] flex items-center justify-between px-2 flex-shrink-0 cursor-move select-none"
+                className="h-[32px] flex items-center justify-between px-2 flex-shrink-0 cursor-move select-none"
                 style={{ background: 'linear-gradient(180deg, #2c6fca 0%, #1244a8 100%)' }}
                 onMouseDown={(e) => { e.preventDefault(); handleRecycleDragStart(e.clientX, e.clientY); }}
                 onTouchStart={(e) => { e.preventDefault(); handleRecycleDragStart(e.touches[0].clientX, e.touches[0].clientY); }}
               >
                 <div className="flex items-center gap-1.5">
                   <span className="text-sm">🗑️</span>
-                  <span className="text-white text-[11px] font-bold">Recycle Bin</span>
+                  <span className="text-white text-[13px] font-bold">Recycle Bin</span>
                 </div>
                 <button
-                  className="w-[18px] h-[18px] rounded-[2px] border text-white text-[10px] font-bold flex items-center justify-center"
+                  className="w-[22px] h-[22px] rounded-[2px] border text-white text-[12px] font-bold flex items-center justify-center"
                   style={{ background: 'linear-gradient(180deg, #e86060 0%, #c03030 100%)', borderColor: '#901010' }}
                   onClick={() => setShowRecycleBin(false)}
                   aria-label="Close Recycle Bin"
@@ -300,9 +300,9 @@ export default function DesktopIcons({ sortMode }: { sortMode?: IconSortMode }) 
               </div>
 
               {/* Menu bar */}
-              <div className="h-[20px] bg-[#ece9d8] border-b border-[#aaa] flex items-center px-1">
+              <div className="h-[24px] bg-[#ece9d8] border-b border-[#aaa] flex items-center px-1">
                 {['File', 'Edit', 'View', 'Help'].map((m) => (
-                  <span key={m} className="px-2 text-[11px] cursor-default rounded-sm hover:bg-[#316ac5] hover:text-white py-0.5">
+                  <span key={m} className="px-2 text-[13px] cursor-default rounded-sm hover:bg-[#316ac5] hover:text-white py-0.5">
                     {m}
                   </span>
                 ))}
@@ -313,7 +313,7 @@ export default function DesktopIcons({ sortMode }: { sortMode?: IconSortMode }) 
                 {recycledIds.length === 0 ? (
                   <div className="flex flex-col items-center justify-center gap-2 py-8 opacity-50">
                     <span className="text-4xl">🗑️</span>
-                    <p className="text-[11px] text-[#555]">Recycle Bin is Empty</p>
+                    <p className="text-[13px] text-[#555]">Recycle Bin is Empty</p>
                   </div>
                 ) : (
                   <div className="space-y-1">
@@ -324,10 +324,10 @@ export default function DesktopIcons({ sortMode }: { sortMode?: IconSortMode }) 
                       >
                         <div className="flex items-center gap-2">
                           <span className="text-base">{windowIcons[id]}</span>
-                          <span className="text-[11px] text-[#333]">{windowTitles[id]}</span>
+                          <span className="text-[13px] text-[#333]">{windowTitles[id]}</span>
                         </div>
                         <button
-                          className="text-[10px] px-2 py-0.5 border border-[#999] bg-[#d4d0c8] hover:bg-[#e0ddd5] text-[#0a246a] opacity-0 group-hover:opacity-100 transition-opacity"
+                          className="text-[12px] px-2 py-0.5 border border-[#999] bg-[#d4d0c8] hover:bg-[#e0ddd5] text-[#0a246a] opacity-0 group-hover:opacity-100 transition-opacity"
                           onClick={() => { restoreFromRecycle(id); setShowRecycleBin(false); }}
                         >
                           Restore
@@ -341,17 +341,17 @@ export default function DesktopIcons({ sortMode }: { sortMode?: IconSortMode }) 
               {/* Footer */}
               {recycledIds.length > 0 && (
                 <div className="px-3 pb-3 flex justify-between items-center border-t border-[#c0bdb0] pt-2">
-                  <span className="text-[10px] text-[#777]">{recycledIds.length} item{recycledIds.length > 1 ? 's' : ''}</span>
+                  <span className="text-[12px] text-[#777]">{recycledIds.length} item{recycledIds.length > 1 ? 's' : ''}</span>
                   <div className="flex gap-2">
                     <button
-                      className="text-[10px] px-3 py-1 border border-[#999] hover:bg-[#d4d0c8]"
+                      className="text-[12px] px-3 py-1 border border-[#999] hover:bg-[#d4d0c8]"
                       style={{ background: 'linear-gradient(180deg, #ece9d8 0%, #d4d0c8 100%)' }}
                       onClick={() => { recycledIds.forEach(id => restoreFromRecycle(id)); setShowRecycleBin(false); }}
                     >
                       Restore All
                     </button>
                     <button
-                      className="text-[10px] px-3 py-1 border border-[#999] hover:bg-[#fdd] text-red-700"
+                      className="text-[12px] px-3 py-1 border border-[#999] hover:bg-[#fdd] text-red-700"
                       style={{ background: 'linear-gradient(180deg, #ece9d8 0%, #d4d0c8 100%)' }}
                       onClick={() => { emptyRecycleBin(); }}
                     >

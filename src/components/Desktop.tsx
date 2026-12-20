@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useCallback, useEffect, memo, useRef, type CSSProperties } from 'react';
 import dynamic from 'next/dynamic';
 import { useWindows } from '@/context/WindowContext';
-import { ls, ss, STORAGE_KEYS } from '@/utils/storage';
+import { ls, STORAGE_KEYS } from '@/utils/storage';
 import { useTheme, THEMES, type ThemeId } from '@/context/ThemeContext';
 import { devQuotes } from '@/data/portfolio';
 
@@ -50,7 +50,8 @@ const CLOUDS = [
   { id: 4, delay: 18, duration: 85, top: 12, size: 150, opacity: 0.3  },
 ] as const;
 
-const GURU_WALLPAPER_URL = '/wallpapers/gurucool-logic-imagination.png';
+const GURU_WALLPAPER_URL = '/wallpapers/gurucool-logic-imagination.webp';
+const KONAMI_SEQ = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
 
 type WallpaperId = 'bliss' | 'luna' | 'azul' | 'autumn' | 'matrix' | 'gurucool';
 
@@ -163,7 +164,7 @@ const QuoteCarousel = memo(function QuoteCarousel() {
           }}
         >
           <div
-            className="text-[11px] leading-relaxed italic"
+            className="text-[13px] leading-relaxed italic"
             style={{ color: 'rgba(255,255,230,0.92)', textShadow: '0 1px 4px rgba(0,0,0,0.8)' }}
           >
             {devQuotes[quoteIndex]}
@@ -290,7 +291,6 @@ export default function Desktop({ onLogOff }: DesktopProps) {
   // ── Konami code easter egg ────────────────────────────────────────────────
   const konamiBuffer = useRef<string[]>([]);
   const [showKonami, setShowKonami] = useState(false);
-  const KONAMI_SEQ = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
   // ── Onboarding tooltip chain (first visit only) ──────────────────────────
   const ONBOARDING_TIPS = [
     { text: '👆 Double-click icons to open windows', hint: 'Try the icons on the left!' },
@@ -304,7 +304,7 @@ export default function Desktop({ onLogOff }: DesktopProps) {
       const t = setTimeout(() => setOnboardingStep(0), 2000);
       return () => clearTimeout(t);
     }
-  }, []); // eslint-disable-line
+  }, []);
 
   // Auto-advance onboarding tips
   useEffect(() => {
@@ -318,7 +318,8 @@ export default function Desktop({ onLogOff }: DesktopProps) {
       }
     }, 4500);
     return () => clearTimeout(t);
-  }, [onboardingStep]); // eslint-disable-line
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onboardingStep]);
 
   useEffect(() => {
     const t1 = setTimeout(() => openWindow('about'), 400);
@@ -511,15 +512,15 @@ export default function Desktop({ onLogOff }: DesktopProps) {
             >
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <div className="text-white text-[11px] font-bold mb-0.5">
+                  <div className="text-white text-[13px] font-bold mb-0.5">
                     {ONBOARDING_TIPS[onboardingStep].text}
                   </div>
-                  <div className="text-white/60 text-[10px]">
+                  <div className="text-white/60 text-[12px]">
                     {ONBOARDING_TIPS[onboardingStep].hint}
                   </div>
                 </div>
                 <button
-                  className="text-white/50 hover:text-white text-[10px] whitespace-nowrap flex-shrink-0 px-2 py-1 border border-white/20 hover:border-white/40 rounded transition-colors"
+                  className="text-white/50 hover:text-white text-[12px] whitespace-nowrap flex-shrink-0 px-2 py-1 border border-white/20 hover:border-white/40 rounded transition-colors"
                   onClick={() => {
                     setOnboardingStep(null);
                     ls.set(STORAGE_KEYS.ONBOARDING_DONE, true);
@@ -564,12 +565,12 @@ export default function Desktop({ onLogOff }: DesktopProps) {
               onClick={(e) => e.stopPropagation()}
             >
               {/* Title bar */}
-              <div className="h-[26px] flex items-center justify-between px-2 flex-shrink-0"
+              <div className="h-[32px] flex items-center justify-between px-2 flex-shrink-0"
                 style={{ background: 'linear-gradient(180deg,var(--tb-from) 0%,var(--tb-to) 100%)', cursor: 'move', touchAction: 'none' }}
                 onMouseDown={handleWpTitleMouseDown}
                 onTouchStart={handleWpTitleTouchStart}>
-                <span className="text-white text-[11px] font-bold">🎨 Personalize — Display Properties</span>
-                <button className="w-[18px] h-[18px] rounded-[2px] border text-white text-[10px] font-bold flex items-center justify-center"
+                <span className="text-white text-[13px] font-bold">🎨 Personalize — Display Properties</span>
+                <button className="w-[22px] h-[22px] rounded-[2px] border text-white text-[12px] font-bold flex items-center justify-center"
                   style={{ background: 'linear-gradient(180deg,#e86060 0%,#c03030 100%)', borderColor: '#901010' }}
                   onClick={closeWallpaperPicker} aria-label="Close">✕</button>
               </div>
@@ -578,7 +579,7 @@ export default function Desktop({ onLogOff }: DesktopProps) {
               <div className="flex gap-0.5 px-2 pt-1.5 flex-shrink-0" style={{ borderBottom: '1px solid #b8b5a8' }}>
                 {(['wallpaper', 'appearance'] as const).map((tab) => (
                   <button key={tab} onClick={() => setPersonalizeTab(tab)}
-                    className="px-3 py-0.5 text-[10px] border-t border-x capitalize"
+                    className="px-3 py-0.5 text-[12px] border-t border-x capitalize"
                     style={{
                       background: personalizeTab === tab ? 'var(--win-bg)' : '#d4d0c8',
                       borderColor: '#b8b5a8',
@@ -599,19 +600,19 @@ export default function Desktop({ onLogOff }: DesktopProps) {
                 {/* ── Wallpaper tab ── */}
                 {personalizeTab === 'wallpaper' && (
                   <>
-                    <p className="text-[10px] text-[#555] mb-3">Select a desktop background:</p>
+                    <p className="text-[12px] text-[#555] mb-3">Select a desktop background:</p>
                     <div className="mb-4 border border-[#b8b5a8] p-2.5" style={{ background: 'linear-gradient(180deg,#f7f4ea 0%,var(--win-bg) 100%)' }}>
                       <div className="w-full rounded border border-[#999]" style={{ aspectRatio: '16/10', ...selectedWallpaper.previewStyle }} />
                       <div className="mt-2">
-                        <div className="text-[10px] font-bold" style={{ color: 'var(--win-border)' }}>{selectedWallpaper.label}</div>
-                        <p className="text-[9px] text-[#666] mt-1 leading-snug">{selectedWallpaper.description}</p>
+                        <div className="text-[12px] font-bold" style={{ color: 'var(--win-border)' }}>{selectedWallpaper.label}</div>
+                        <p className="text-[12px] text-[#666] mt-1 leading-snug">{selectedWallpaper.description}</p>
                       </div>
                     </div>
                     <div className="grid grid-cols-3 gap-2 mb-4">
                       {WALLPAPERS.map((wp) => (
                         <button key={wp.id} onClick={() => selectWallpaper(wp.id)} className="flex flex-col items-center gap-1">
                           <div className="w-full rounded" style={{ height: 48, ...wp.previewStyle, border: wallpaper === wp.id ? '2px solid var(--accent)' : '2px solid #999', boxShadow: wallpaper === wp.id ? '0 0 0 1px var(--accent)' : undefined }} />
-                          <span className="text-[9px] text-[#444]">{wp.label}</span>
+                          <span className="text-[12px] text-[#444]">{wp.label}</span>
                         </button>
                       ))}
                     </div>
@@ -621,7 +622,7 @@ export default function Desktop({ onLogOff }: DesktopProps) {
                 {/* ── Appearance tab ── */}
                 {personalizeTab === 'appearance' && (
                   <>
-                    <p className="text-[10px] text-[#555] mb-3">Choose a Windows XP colour scheme:</p>
+                    <p className="text-[12px] text-[#555] mb-3">Choose a Windows XP colour scheme:</p>
                     <div className="flex flex-col gap-2">
                       {(Object.values(THEMES) as import('@/context/ThemeContext').XPTheme[]).map((t) => (
                         <button key={t.id}
@@ -636,14 +637,14 @@ export default function Desktop({ onLogOff }: DesktopProps) {
                           {/* Colour swatch */}
                           <div className="w-10 h-8 rounded flex-shrink-0 border border-[#888]" style={{ background: t.swatch }} />
                           <div className="flex-1 min-w-0">
-                            <div className="text-[10px] font-bold text-[#0a246a]">{t.name}</div>
+                            <div className="text-[12px] font-bold text-[#0a246a]">{t.name}</div>
                             <div className="flex gap-1 mt-0.5">
                               {[t.tbFrom, t.accent, t.winBg].map((c, i) => (
                                 <div key={i} className="w-3 h-3 rounded-sm border border-[#aaa]" style={{ background: c }} />
                               ))}
                             </div>
                           </div>
-                          {themeId === t.id && <span className="text-[10px] font-bold flex-shrink-0" style={{ color: t.accent }}>✓ Active</span>}
+                          {themeId === t.id && <span className="text-[12px] font-bold flex-shrink-0" style={{ color: t.accent }}>✓ Active</span>}
                         </button>
                       ))}
                     </div>
@@ -651,7 +652,7 @@ export default function Desktop({ onLogOff }: DesktopProps) {
                 )}
 
                 <div className="flex justify-end gap-2 mt-4 pt-3 border-t border-[#b8b5a8]">
-                  <button className="text-[10px] px-4 py-1 border border-[#999] hover:bg-[#d4d0c8]"
+                  <button className="text-[12px] px-4 py-1 border border-[#999] hover:bg-[#d4d0c8]"
                     style={{ background: 'linear-gradient(180deg,#ece9d8 0%,#d4d0c8 100%)' }}
                     onClick={closeWallpaperPicker}>OK</button>
                 </div>
@@ -687,7 +688,7 @@ export default function Desktop({ onLogOff }: DesktopProps) {
                 ) : (
                   <div
                     key={i}
-                    className="px-3 py-1 text-[11px] cursor-pointer hover:bg-[#316ac5] hover:text-white"
+                    className="px-3 py-1 text-[13px] cursor-pointer hover:bg-[#316ac5] hover:text-white"
                     onClick={(e) => { e.stopPropagation(); item.action(); }}
                   >
                     {item.label}
@@ -714,16 +715,16 @@ export default function Desktop({ onLogOff }: DesktopProps) {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="text-3xl mb-2">🎮</div>
-              <div className="text-[#00ff41] font-bold text-[13px] mb-1">↑↑↓↓←→←→ BA</div>
+              <div className="text-[#00ff41] font-bold text-[14px] mb-1">↑↑↓↓←→←→ BA</div>
               <div className="text-white font-bold text-[16px] mb-3">CHEAT CODE ACTIVATED!</div>
-              <div className="text-[#00ff41] text-[11px] mb-3 leading-relaxed">
+              <div className="text-[#00ff41] text-[13px] mb-3 leading-relaxed">
                 <div>+99 → All Technical Skills</div>
                 <div>+∞ → Coffee Consumed</div>
                 <div>+1 → Secret Discovered</div>
-                <div className="mt-2 text-[10px] text-[#00ff4188]">You found the Konami Code!<br/>Now you know Nischal is a gamer too. 😄</div>
+                <div className="mt-2 text-[12px] text-[#00ff4188]">You found the Konami Code!<br/>Now you know Nischal is a gamer too. 😄</div>
               </div>
               <motion.button
-                className="text-[11px] px-5 py-1.5 font-bold border border-[#00ff41] text-[#00ff41] cursor-pointer"
+                className="text-[13px] px-5 py-1.5 font-bold border border-[#00ff41] text-[#00ff41] cursor-pointer"
                 style={{ background: 'rgba(0,255,65,0.1)' }}
                 whileHover={{ background: 'rgba(0,255,65,0.25)' }}
                 whileTap={{ scale: 0.95 }}

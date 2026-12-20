@@ -163,23 +163,23 @@ export default function MyComputerWindow() {
   const toolbar = (
     <div className="bg-[#ece9d8] border-b border-[#aaa] px-2 py-1 flex items-center gap-1.5 flex-wrap">
       <div className="flex gap-0.5">
-        <button onClick={goBack}    disabled={histIdx <= 0}             className="text-[10px] px-2 py-0.5 bg-[#d4d0c8] border border-[#999] disabled:opacity-40 hover:bg-[#e0ddd5]">◀</button>
-        <button onClick={goForward} disabled={histIdx >= history.length - 1} className="text-[10px] px-2 py-0.5 bg-[#d4d0c8] border border-[#999] disabled:opacity-40 hover:bg-[#e0ddd5]">▶</button>
-        <button onClick={goUp}      disabled={path.length === 0}        className="text-[10px] px-2 py-0.5 bg-[#d4d0c8] border border-[#999] disabled:opacity-40 hover:bg-[#e0ddd5]">▲</button>
+        <button onClick={goBack}    disabled={histIdx <= 0}             className="text-[12px] px-2 py-0.5 bg-[#d4d0c8] border border-[#999] disabled:opacity-40 hover:bg-[#e0ddd5]">◀</button>
+        <button onClick={goForward} disabled={histIdx >= history.length - 1} className="text-[12px] px-2 py-0.5 bg-[#d4d0c8] border border-[#999] disabled:opacity-40 hover:bg-[#e0ddd5]">▶</button>
+        <button onClick={goUp}      disabled={path.length === 0}        className="text-[12px] px-2 py-0.5 bg-[#d4d0c8] border border-[#999] disabled:opacity-40 hover:bg-[#e0ddd5]">▲</button>
       </div>
-      <div className="flex-1 flex items-center bg-white border border-[#999] px-2 py-0.5 text-[10px] gap-1 min-w-0">
+      <div className="flex-1 flex items-center bg-white border border-[#999] px-2 py-0.5 text-[12px] gap-1 min-w-0">
         <span>🖥️</span>
         <span className="text-[#0a246a] truncate">{addressText}</span>
       </div>
       <div className="flex gap-0.5">
-        <button onClick={() => setView('icons')} className={`text-[10px] px-1.5 py-0.5 border border-[#999] ${view==='icons' ? 'bg-[#c0bdb0]' : 'bg-[#d4d0c8] hover:bg-[#e0ddd5]'}`}>⊞</button>
-        <button onClick={() => setView('list')}  className={`text-[10px] px-1.5 py-0.5 border border-[#999] ${view==='list'  ? 'bg-[#c0bdb0]' : 'bg-[#d4d0c8] hover:bg-[#e0ddd5]'}`}>≡</button>
+        <button onClick={() => setView('icons')} className={`text-[12px] px-1.5 py-0.5 border border-[#999] ${view==='icons' ? 'bg-[#c0bdb0]' : 'bg-[#d4d0c8] hover:bg-[#e0ddd5]'}`}>⊞</button>
+        <button onClick={() => setView('list')}  className={`text-[12px] px-1.5 py-0.5 border border-[#999] ${view==='list'  ? 'bg-[#c0bdb0]' : 'bg-[#d4d0c8] hover:bg-[#e0ddd5]'}`}>≡</button>
       </div>
     </div>
   );
 
   const driveBar = path.length > 0 && path[0] === 'Local Disk (C:)' && (
-    <div className="flex items-center gap-2 px-2 py-1 text-[9px] border-b border-[#c0bdb0]" style={{ background: '#dde4f0' }}>
+    <div className="flex items-center gap-2 px-2 py-1 text-[12px] border-b border-[#c0bdb0]" style={{ background: '#dde4f0' }}>
       <span className="text-[#555]">Local Disk (C:)</span>
       <div className="flex-1 h-2 bg-[#c0bdb0] border border-[#999] overflow-hidden">
         <div className="h-full bg-[#316ac5]" style={{ width: '57%' }} />
@@ -195,7 +195,7 @@ export default function MyComputerWindow() {
       <div className="flex h-full min-h-0 flex-col">
         {driveBar}
         {/* Breadcrumbs */}
-        <div className="flex items-center gap-0.5 px-2 py-0.5 text-[9px] text-[#777] border-b border-[#e0ddd5] flex-wrap flex-shrink-0">
+        <div className="flex items-center gap-0.5 px-2 py-0.5 text-[12px] text-[#777] border-b border-[#e0ddd5] flex-wrap flex-shrink-0">
           <button className="hover:underline text-[#0a246a]" onClick={() => navigate([])}>My Computer</button>
           {path.map((p, i) => (
             <span key={i} className="flex items-center gap-0.5">
@@ -222,18 +222,18 @@ export default function MyComputerWindow() {
                     onClick={() => setSelected(item.name)}
                     onDoubleClick={() => handleDoubleClick(item)}>
                     <span className="text-3xl">{item.icon}</span>
-                    <span className="text-[9px] leading-tight text-[#0a246a] break-words w-full">{item.name}</span>
+                    <span className="text-[12px] leading-tight text-[#0a246a] break-words w-full">{item.name}</span>
                   </motion.div>
                 ))}
                 {items.length === 0 && (
-                  <div className="col-span-full text-[10px] text-[#888] text-center py-8">This folder is empty.</div>
+                  <div className="col-span-full text-[12px] text-[#888] text-center py-8">This folder is empty.</div>
                 )}
               </motion.div>
             </AnimatePresence>
           ) : (
             <AnimatePresence mode="wait">
               <motion.div key={path.join('/')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }}>
-                <div className="grid text-[9px] font-bold px-2 py-0.5 border-b border-[#aaa]"
+                <div className="grid text-[12px] font-bold px-2 py-0.5 border-b border-[#aaa]"
                   style={{ gridTemplateColumns: '1fr 60px 80px 80px', background: '#d4d0c8' }}>
                   <span>Name</span><span>Type</span><span className="text-right">Size</span><span className="text-right">Modified</span>
                 </div>
@@ -243,14 +243,14 @@ export default function MyComputerWindow() {
                     style={{ gridTemplateColumns: '1fr 60px 80px 80px', background: selected === item.name ? '#c8d8f5' : 'transparent' }}
                     onClick={() => setSelected(item.name)}
                     onDoubleClick={() => handleDoubleClick(item)}>
-                    <span className="flex items-center gap-1.5 text-[10px]"><span>{item.icon}</span><span className="truncate">{item.name}</span></span>
-                    <span className="text-[9px] text-[#666] group-hover:text-white/80 capitalize">{item.kind}</span>
-                    <span className="text-[9px] text-[#666] group-hover:text-white/80 text-right">{item.size ?? '—'}</span>
-                    <span className="text-[9px] text-[#666] group-hover:text-white/80 text-right">{item.modified ?? '—'}</span>
+                    <span className="flex items-center gap-1.5 text-[12px]"><span>{item.icon}</span><span className="truncate">{item.name}</span></span>
+                    <span className="text-[12px] text-[#666] group-hover:text-white/80 capitalize">{item.kind}</span>
+                    <span className="text-[12px] text-[#666] group-hover:text-white/80 text-right">{item.size ?? '—'}</span>
+                    <span className="text-[12px] text-[#666] group-hover:text-white/80 text-right">{item.modified ?? '—'}</span>
                   </div>
                 ))}
                 {items.length === 0 && (
-                  <div className="text-[10px] text-[#888] text-center py-8">This folder is empty.</div>
+                  <div className="text-[12px] text-[#888] text-center py-8">This folder is empty.</div>
                 )}
               </motion.div>
             </AnimatePresence>

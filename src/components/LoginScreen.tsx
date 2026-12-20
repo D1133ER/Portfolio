@@ -167,7 +167,7 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
         transition={{ delay: 0.2, type: 'spring', stiffness: 120 }}
       >
         <h2 className="text-sm font-bold">Welcome</h2>
-        <p className="text-[11px] text-blue-200 mt-0.5">To begin, click your user name</p>
+        <p className="text-[13px] text-blue-200 mt-0.5">To begin, click your user name</p>
       </motion.div>
 
       {/* Main login area */}
@@ -226,7 +226,7 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
           </motion.div>
           <span className="text-white text-sm font-bold">Nischal Bhandari</span>
           <motion.span
-            className="text-blue-200 text-[10px]"
+            className="text-blue-200 text-[12px]"
             animate={{ opacity: [0.5, 1, 0.5] }}
             transition={{ duration: 1.5, repeat: Infinity }}
           >
@@ -253,9 +253,9 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.3, type: 'spring', stiffness: 120 }}
       >
-        <span className="text-blue-200 text-[10px]">Turn off computer</span>
+        <span className="text-blue-200 text-[12px]">Turn off computer</span>
         <motion.button
-          className="text-white text-[11px] px-3.5 py-0.5 rounded-xl cursor-pointer border border-blue-900"
+          className="text-white text-[13px] px-3.5 py-0.5 rounded-xl cursor-pointer border border-blue-900"
           style={{ background: 'linear-gradient(180deg, #4a90d9 0%, #2163a8 50%, #1a5298 100%)' }}
           onClick={onLogin}
           whileHover={{ scale: 1.05 }}

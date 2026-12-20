@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useTransition, useCallback } from 'react';
 import XPWindow from '../XPWindow';
 import { playSuccess, playError } from '@/utils/sounds';
+import { profile } from '@/data/portfolio';
 
 type FieldErrors = { name: boolean; email: boolean; message: boolean };
 
@@ -112,20 +113,20 @@ export default function ContactWindow() {
             }}
           >
             {isPending
-              ? <span className="text-white text-[10px]">⏳</span>
+              ? <span className="text-white text-[12px]">⏳</span>
               : <span className="text-white font-bold" style={{ fontSize: 14, marginLeft: 2 }}>▶</span>
             }
           </div>
-          <span className="text-[9px]">{isPending ? 'Sending' : 'Send'}</span>
+          <span className="text-[12px]">{isPending ? 'Sending' : 'Send'}</span>
         </button>
         <div className="h-8 w-px bg-[#b0ada0] mx-1" />
         <button disabled title="Not available" className="flex flex-col items-center gap-0.5 px-2 py-0.5 rounded-sm opacity-40 cursor-not-allowed">
           <span className="text-base leading-none">📎</span>
-          <span className="text-[9px]">Attach</span>
+          <span className="text-[12px]">Attach</span>
         </button>
         <button disabled title="Not available" className="flex flex-col items-center gap-0.5 px-2 py-0.5 rounded-sm opacity-40 cursor-not-allowed">
           <span className="text-base leading-none">👤</span>
-          <span className="text-[9px]">Address</span>
+          <span className="text-[12px]">Address</span>
         </button>
       </div>
       <div className="flex gap-0.5 mr-2">
@@ -145,16 +146,16 @@ export default function ContactWindow() {
       {/* ── Header rows ── */}
       <div className="-mx-2.5 -mt-2.5">
         <div className="flex items-center border-b border-[#d4d0c8]">
-          <span className="w-16 text-right pr-2 text-[10px] font-bold text-[#555] flex-shrink-0 py-1.5 self-stretch flex items-center justify-end bg-[#e8e5dc] border-r border-[#b0ada0]">TO:</span>
-          <span className="flex-1 px-2 py-1.5 text-[10px] text-[#0a246a] bg-white">nischalbhandari11@gmail.com</span>
+          <span className="w-16 text-right pr-2 text-[12px] font-bold text-[#555] flex-shrink-0 py-1.5 self-stretch flex items-center justify-end bg-[#e8e5dc] border-r border-[#b0ada0]">TO:</span>
+          <span className="flex-1 px-2 py-1.5 text-[12px] text-[#0a246a] bg-white">{profile.email}</span>
         </div>
         <div className="flex items-center border-b border-[#d4d0c8]">
-          <span className="w-16 text-right pr-2 text-[10px] font-bold text-[#555] flex-shrink-0 py-1.5 self-stretch flex items-center justify-end bg-[#e8e5dc] border-r border-[#b0ada0]">CC:</span>
-          <input type="text" placeholder="Add recipients…" className="flex-1 px-2 py-1.5 text-[10px] bg-white outline-none placeholder-[#aaa]" />
+          <span className="w-16 text-right pr-2 text-[12px] font-bold text-[#555] flex-shrink-0 py-1.5 self-stretch flex items-center justify-end bg-[#e8e5dc] border-r border-[#b0ada0]">CC:</span>
+          <input type="text" placeholder="Add recipients…" className="flex-1 px-2 py-1.5 text-[12px] bg-white outline-none placeholder-[#aaa]" />
         </div>
         <div className="flex items-center border-b border-[#d4d0c8]">
-          <span className="w-16 text-right pr-2 text-[10px] font-bold text-[#555] flex-shrink-0 py-1.5 self-stretch flex items-center justify-end bg-[#e8e5dc] border-r border-[#b0ada0]">SUBJECT:</span>
-          <span className="flex-1 px-2 py-1.5 text-[11px] font-semibold bg-white">Inquiry via My Computer Portfolio</span>
+          <span className="w-16 text-right pr-2 text-[12px] font-bold text-[#555] flex-shrink-0 py-1.5 self-stretch flex items-center justify-end bg-[#e8e5dc] border-r border-[#b0ada0]">SUBJECT:</span>
+          <span className="flex-1 px-2 py-1.5 text-[13px] font-semibold bg-white">Inquiry via My Computer Portfolio</span>
         </div>
       </div>
 
@@ -163,10 +164,10 @@ export default function ContactWindow() {
         {/* Name + Email */}
         <div className="flex gap-3">
           <div className="flex-1">
-            <label className="block text-[9px] font-bold uppercase tracking-widest text-[#555] mb-1">Your Name</label>
+            <label className="block text-[12px] font-bold uppercase tracking-widest text-[#555] mb-1">Your Name</label>
             <input
               type="text"
-              className={`w-full border px-2 py-1.5 text-[10px] bg-white outline-none focus:border-[#0a246a] ${errors.name ? 'border-red-500' : 'border-[#aaa]'}`}
+              className={`w-full border px-2 py-1.5 text-[12px] bg-white outline-none focus:border-[#0a246a] ${errors.name ? 'border-red-500' : 'border-[#aaa]'}`}
               placeholder="John Doe"
               value={formData.name}
               onChange={handleField('name')}
@@ -174,13 +175,13 @@ export default function ContactWindow() {
               aria-invalid={errors.name}
               aria-label="Your name"
             />
-            {errors.name && <p className="text-[9px] text-red-500 mt-0.5">Name is required.</p>}
+            {errors.name && <p className="text-[12px] text-red-500 mt-0.5">Name is required.</p>}
           </div>
           <div className="flex-1">
-            <label className="block text-[9px] font-bold uppercase tracking-widest text-[#555] mb-1">Email Address</label>
+            <label className="block text-[12px] font-bold uppercase tracking-widest text-[#555] mb-1">Email Address</label>
             <input
               type="email"
-              className={`w-full border px-2 py-1.5 text-[10px] bg-white outline-none focus:border-[#0a246a] ${errors.email ? 'border-red-500' : 'border-[#aaa]'}`}
+              className={`w-full border px-2 py-1.5 text-[12px] bg-white outline-none focus:border-[#0a246a] ${errors.email ? 'border-red-500' : 'border-[#aaa]'}`}
               placeholder="john@example.com"
               value={formData.email}
               onChange={handleField('email')}
@@ -188,15 +189,15 @@ export default function ContactWindow() {
               aria-invalid={errors.email}
               aria-label="Your email address"
             />
-            {errors.email && <p className="text-[9px] text-red-500 mt-0.5">Valid email required.</p>}
+            {errors.email && <p className="text-[12px] text-red-500 mt-0.5">Valid email required.</p>}
           </div>
         </div>
 
         {/* Message */}
         <div>
-          <label className="block text-[9px] font-bold uppercase tracking-widest text-[#555] mb-1">Message</label>
+          <label className="block text-[12px] font-bold uppercase tracking-widest text-[#555] mb-1">Message</label>
           <textarea
-            className={`w-full border px-2 py-1.5 text-[10px] bg-white outline-none focus:border-[#0a246a] resize-none ${errors.message ? 'border-red-500' : 'border-[#aaa]'}`}
+            className={`w-full border px-2 py-1.5 text-[12px] bg-white outline-none focus:border-[#0a246a] resize-none ${errors.message ? 'border-red-500' : 'border-[#aaa]'}`}
             rows={6}
             placeholder="Type your message here…"
             value={formData.message}
@@ -204,7 +205,7 @@ export default function ContactWindow() {
             aria-invalid={errors.message}
             aria-label="Your message"
           />
-          {errors.message && <p className="text-[9px] text-red-500 mt-0.5">Message must be at least 10 characters.</p>}
+          {errors.message && <p className="text-[12px] text-red-500 mt-0.5">Message must be at least 10 characters.</p>}
         </div>
 
         {/* API error */}
@@ -212,7 +213,7 @@ export default function ContactWindow() {
           {errorMsg && (
             <motion.div
               initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-              className="text-[10px] text-red-600 bg-red-50 border border-red-200 px-2 py-1 rounded"
+              className="text-[12px] text-red-600 bg-red-50 border border-red-200 px-2 py-1 rounded"
               role="alert"
             >
               {errorMsg}
@@ -223,21 +224,21 @@ export default function ContactWindow() {
         {/* Social + Send */}
         <div className="flex items-center justify-between pt-0.5">
           <div className="flex gap-4">
-            <a href="https://github.com/Nischal00" target="_blank" rel="noopener noreferrer"
+            <a href={profile.github} target="_blank" rel="noopener noreferrer"
               className="flex flex-col items-center gap-0.5 hover:opacity-70 transition-opacity"
               aria-label="GitHub profile">
               <span className="text-[18px]">✳</span>
-              <span className="text-[8px] text-[#444]">GitHub</span>
+              <span className="text-[12px] text-[#444]">GitHub</span>
             </a>
-            <a href="https://www.linkedin.com/in/nischal-bhandari-708b712a3/" target="_blank" rel="noopener noreferrer"
+            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer"
               className="flex flex-col items-center gap-0.5 hover:opacity-70 transition-opacity"
               aria-label="LinkedIn profile">
               <span className="text-[18px]">💼</span>
-              <span className="text-[8px] text-[#444]">LinkedIn</span>
+              <span className="text-[12px] text-[#444]">LinkedIn</span>
             </a>
           </div>
           <motion.button
-            className="flex items-center gap-2 px-5 py-2 rounded-full text-white text-[11px] font-bold"
+            className="flex items-center gap-2 px-5 py-2 rounded-full text-white text-[13px] font-bold"
             onClick={handleSend}
             whileTap={{ scale: 0.95 }}
             whileHover={{ filter: 'brightness(1.1)' }}
@@ -276,10 +277,10 @@ export default function ContactWindow() {
               aria-label="Message sent confirmation"
             >
               <div className="text-3xl mb-2">✅</div>
-              <p className="text-[11px] font-bold text-[#333] mb-1">Message Sent!</p>
-              <p className="text-[9px] text-[#666] mb-3">Nischal will get back to you soon.</p>
+              <p className="text-[13px] font-bold text-[#333] mb-1">Message Sent!</p>
+              <p className="text-[12px] text-[#666] mb-3">Nischal will get back to you soon.</p>
               <button
-                className="text-[10px] px-4 py-1 border border-[#999] hover:bg-[#e0ddd5]"
+                className="text-[12px] px-4 py-1 border border-[#999] hover:bg-[#e0ddd5]"
                 style={{ background: 'linear-gradient(180deg, #ece9d8 0%, #d4d0c8 100%)' }}
                 onClick={() => setShowSuccess(false)}
                 autoFocus

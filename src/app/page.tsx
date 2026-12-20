@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useSyncExternalStore } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import BootScreen from '@/components/BootScreen';
 import LoginScreen from '@/components/LoginScreen';
@@ -12,17 +12,23 @@ import { ss, STORAGE_KEYS } from '@/utils/storage';
 
 type Phase = 'boot' | 'login' | 'desktop';
 
+const subscribeNoop = () => () => {};
+
 export default function Home() {
-  const [phase, setPhase] = useState<Phase>('boot');
+  // null = not yet explicitly chosen; falls back to storage/boot state
+  const [phase, setPhase] = useState<Phase | null>(null);
+
+  const hasVisited = useSyncExternalStore(
+    subscribeNoop,
+    () => ss.get<string>(STORAGE_KEYS.HAS_VISITED, '') === '1',
+    () => false,
+  );
 
   useEffect(() => {
-    try {
-      if (ss.get<string>(STORAGE_KEYS.HAS_VISITED, '') === '1') {
-        setPhase('login');
-      }
-      ss.set(STORAGE_KEYS.HAS_VISITED, '1');
-    } catch { /* private browsing */ }
+    ss.set(STORAGE_KEYS.HAS_VISITED, '1');
   }, []);
+
+  const currentPhase: Phase = phase ?? (hasVisited ? 'login' : 'boot');
 
   const handleBootComplete = useCallback(() => {
     ss.set(STORAGE_KEYS.HAS_VISITED, '1');
@@ -34,11 +40,11 @@ export default function Home() {
   return (
     <ThemeProvider>
       <WindowProvider>
-      <div className="w-full h-[100dvh] relative overflow-hidden bg-black font-[Tahoma,Arial,sans-serif] text-[11px]">
+      <div className="w-full h-[100dvh] relative overflow-hidden bg-black font-[Tahoma,Arial,sans-serif] text-[14px]">
         <AnimatePresence mode="wait">
-          {phase === 'boot' && <BootScreen key="boot" onComplete={handleBootComplete} />}
-          {phase === 'login' && <LoginScreen key="login" onLogin={handleLogin} />}
-          {phase === 'desktop' && <Desktop key="desktop" onLogOff={handleLogOff} />}
+          {currentPhase === 'boot' && <BootScreen key="boot" onComplete={handleBootComplete} />}
+          {currentPhase === 'login' && <LoginScreen key="login" onLogin={handleLogin} />}
+          {currentPhase === 'desktop' && <Desktop key="desktop" onLogOff={handleLogOff} />}
         </AnimatePresence>
       </div>
       </WindowProvider>

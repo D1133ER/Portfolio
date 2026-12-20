@@ -16,7 +16,8 @@ export default function CertsWindow() {
 
   const toggleFlip = (name: string) => {
     const s = new Set(flipped);
-    s.has(name) ? s.delete(name) : s.add(name);
+    if (s.has(name)) s.delete(name);
+    else s.add(name);
     setFlipped(s);
   };
 
@@ -29,8 +30,8 @@ export default function CertsWindow() {
           style={{ background: 'linear-gradient(180deg, #dde4f0 0%, #c8d8f5 100%)' }}>
           <span className="text-2xl">🏆</span>
           <div>
-            <div className="font-bold text-[12px] text-[#0a246a]">Nischal&apos;s Credentials Wall</div>
-            <div className="text-[10px] text-[#555]">{certifications.length} certifications across {CATEGORIES.length - 1} domains — Click a card to flip!</div>
+            <div className="font-bold text-[13px] text-[#0a246a]">Nischal&apos;s Credentials Wall</div>
+            <div className="text-[12px] text-[#555]">{certifications.length} certifications across {CATEGORIES.length - 1} domains — Click a card to flip!</div>
           </div>
         </div>
 
@@ -38,7 +39,7 @@ export default function CertsWindow() {
         <div className="flex flex-wrap gap-1 mb-3">
           {CATEGORIES.map((cat) => (
             <button key={cat} onClick={() => setFilter(cat)}
-              className="px-2.5 py-0.5 text-[10px] border cursor-pointer transition-all"
+              className="px-2.5 py-0.5 text-[12px] border cursor-pointer transition-all"
               style={{
                 background: filter === cat ? '#1244a8' : '#ece9d8',
                 color: filter === cat ? 'white' : '#333',
@@ -88,10 +89,10 @@ export default function CertsWindow() {
                       }}
                     >
                       <span className="text-xl">{cert.icon}</span>
-                      <div className="font-bold text-[9px] text-center text-[#0a246a] leading-tight">
+                      <div className="font-bold text-[12px] text-center text-[#0a246a] leading-tight">
                         {cert.name}
                       </div>
-                      <div className="text-[8px] text-[#777]">{cert.year}</div>
+                      <div className="text-[12px] text-[#777]">{cert.year}</div>
                     </div>
 
                     {/* Back */}
@@ -104,9 +105,9 @@ export default function CertsWindow() {
                         background: cert.color,
                       }}
                     >
-                      <div className="text-white font-bold text-[9px] text-center leading-tight">{cert.name}</div>
-                      <div className="text-white/80 text-[8px] text-center">{cert.issuer}</div>
-                      <div className="mt-1 text-[8px] px-1.5 py-0.5 bg-white/20 text-white font-bold">
+                      <div className="text-white font-bold text-[12px] text-center leading-tight">{cert.name}</div>
+                      <div className="text-white/80 text-[12px] text-center">{cert.issuer}</div>
+                      <div className="mt-1 text-[12px] px-1.5 py-0.5 bg-white/20 text-white font-bold">
                         {cert.category.toUpperCase()}
                       </div>
                     </div>
@@ -124,14 +125,14 @@ export default function CertsWindow() {
             return (
               <div key={cat} className="flex-1 min-w-[60px] border border-[#b8b5a8] p-1.5 text-center"
                 style={{ background: '#ece9d8' }}>
-                <div className="font-bold text-[13px] text-[#0a246a]">{count}</div>
-                <div className="text-[9px] text-[#666]">{cat}</div>
+                <div className="font-bold text-[14px] text-[#0a246a]">{count}</div>
+                <div className="text-[12px] text-[#666]">{cat}</div>
               </div>
             );
           })}
         </div>
 
-        <div className="mt-2 text-[9px] text-[#888] text-center">
+        <div className="mt-2 text-[12px] text-[#888] text-center">
           💡 Click any certificate to flip and reveal details
         </div>
       </div>

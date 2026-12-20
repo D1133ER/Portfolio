@@ -111,13 +111,10 @@ export default function MinesweeperWindow() {
   const [flagCount,  setFlagCount]  = useState(0);
   const [elapsed,    setElapsed]    = useState(0);
   const [flagMode,   setFlagMode]   = useState(false);
-  const [bestTimes,  setBestTimes]  = useState<MinesBestTimes>({});
+  const [bestTimes,  setBestTimes]  = useState<MinesBestTimes>(() => getMinesBestTimes());
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const { rows, cols, mines } = CONFIGS[difficulty];
-
-  // Load best times from storage on mount
-  useEffect(() => { setBestTimes(getMinesBestTimes()); }, []);
 
   const stopTimer  = useCallback(() => {
     if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
@@ -224,7 +221,7 @@ export default function MinesweeperWindow() {
         <div className="flex gap-1 mb-1">
           {(['beginner', 'intermediate', 'expert'] as Difficulty[]).map((d) => (
             <button key={d} onClick={() => setDifficulty(d)}
-              className="text-[10px] px-2 py-0.5 border capitalize"
+              className="text-[12px] px-2 py-0.5 border capitalize"
               style={{
                 background: difficulty === d ? 'linear-gradient(180deg,#b8b5a8 0%,#d4d0c8 100%)' : 'linear-gradient(180deg,#ece9d8 0%,#d4d0c8 100%)',
                 borderColor: '#999',
@@ -265,7 +262,7 @@ export default function MinesweeperWindow() {
 
         {/* Best time badge */}
         {bestTime !== undefined && (
-          <div className="text-[9px] text-[#555] w-full text-right pr-1">
+          <div className="text-[12px] text-[#555] w-full text-right pr-1">
             🏆 Best ({difficulty}): <span className="font-bold text-[#003cad]">{bestTime}s</span>
           </div>
         )}
@@ -287,16 +284,16 @@ export default function MinesweeperWindow() {
                   borderColor = '#808080';
                   if (cell.isMine) {
                     bg = gameState === 'lost' ? '#f00' : '#c0c0c0';
-                    content = <span style={{ fontSize: 11 }}>💣</span>;
+                    content = <span style={{ fontSize: 12 }}>💣</span>;
                   } else if (cell.neighbors > 0) {
-                    content = <span style={{ color: NUM_COLORS[cell.neighbors], fontSize: 11, fontWeight: 'bold', fontFamily: 'monospace' }}>{cell.neighbors}</span>;
+                    content = <span style={{ color: NUM_COLORS[cell.neighbors], fontSize: 12, fontWeight: 'bold', fontFamily: 'monospace' }}>{cell.neighbors}</span>;
                   }
                 } else if (cell.mark === 'flag') {
-                  content = <span style={{ fontSize: 11 }}>🚩</span>;
+                  content = <span style={{ fontSize: 12 }}>🚩</span>;
                 } else if (cell.mark === 'question') {
-                  content = <span style={{ fontSize: 11, fontWeight: 'bold', color: '#a000a0' }}>?</span>;
+                  content = <span style={{ fontSize: 12, fontWeight: 'bold', color: '#a000a0' }}>?</span>;
                 } else if (gameState === 'lost' && cell.isMine) {
-                  content = <span style={{ fontSize: 11 }}>💣</span>;
+                  content = <span style={{ fontSize: 12 }}>💣</span>;
                 }
 
                 return (
@@ -317,29 +314,29 @@ export default function MinesweeperWindow() {
 
         {/* Status messages */}
         {gameState === 'won' && (
-          <div className="text-[11px] font-bold text-green-700 bg-green-50 border border-green-300 px-3 py-1 w-full text-center">
+          <div className="text-[13px] font-bold text-green-700 bg-green-50 border border-green-300 px-3 py-1 w-full text-center">
             🎉 You Win! {elapsed}s{bestTime === elapsed ? ' — New Best! 🏆' : ''}
           </div>
         )}
         {gameState === 'lost' && (
-          <div className="text-[11px] font-bold text-red-700 bg-red-50 border border-red-300 px-3 py-1 w-full text-center">
+          <div className="text-[13px] font-bold text-red-700 bg-red-50 border border-red-300 px-3 py-1 w-full text-center">
             💥 Game Over! Click 🙂 to restart
           </div>
         )}
         {gameState === 'idle' && (
-          <div className="text-[10px] text-[#555] text-center">
+          <div className="text-[12px] text-[#555] text-center">
             Click any cell to start · Right-click to cycle flag / ? / clear
           </div>
         )}
         {gameState === 'playing' && (
-          <div className="text-[10px] text-[#555] text-center">
+          <div className="text-[12px] text-[#555] text-center">
             Right-click: flag → ? → clear · Double-click numbered cell to chord
           </div>
         )}
 
         {/* Flag mode toggle (mobile) */}
         <button onClick={() => setFlagMode((p) => !p)}
-          className="text-[10px] px-3 py-1 border"
+          className="text-[12px] px-3 py-1 border"
           style={{ background: flagMode ? 'linear-gradient(180deg,#ffd6d6 0%,#ffaaaa 100%)' : 'linear-gradient(180deg,#ece9d8 0%,#d4d0c8 100%)', borderColor: flagMode ? '#c00' : '#999', fontWeight: flagMode ? 'bold' : 'normal', cursor: 'pointer' }}
           title="Toggle flag mode (tap instead of right-click on mobile)"
           aria-pressed={flagMode}

@@ -12,7 +12,7 @@ export default function PwaRegistrar() {
     if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
 
     navigator.serviceWorker
-      .register('/sw.js', { scope: '/' })
+      .register('/sw.js', { scope: '/', updateViaCache: 'none' })
       .then((reg) => {
         // Check for a new SW version every hour
         setInterval(() => reg.update(), 60 * 60 * 1000);

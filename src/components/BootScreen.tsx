@@ -10,11 +10,11 @@ interface BootScreenProps {
 export default function BootScreen({ onComplete }: BootScreenProps) {
   const [phase, setPhase] = useState<'boot' | 'done'>('boot');
   const [activeSegs, setActiveSegs] = useState<boolean[]>(Array(8).fill(false));
-  const [loop, setLoop] = useState(0);
 
   useEffect(() => {
     if (phase !== 'boot') return;
     let segIndex = 0;
+    let loops = 0;
     const maxLoops = 3;
 
     const interval = setInterval(() => {
@@ -28,15 +28,12 @@ export default function BootScreen({ onComplete }: BootScreenProps) {
       } else {
         segIndex = 0;
         setActiveSegs(Array(8).fill(false));
-        setLoop((prev) => {
-          const next = prev + 1;
-          if (next >= maxLoops) {
-            clearInterval(interval);
-            setPhase('done');
-            setTimeout(onComplete, 600);
-          }
-          return next;
-        });
+        loops += 1;
+        if (loops >= maxLoops) {
+          clearInterval(interval);
+          setPhase('done');
+          setTimeout(onComplete, 600);
+        }
       }
     }, 220);
 
@@ -94,7 +91,7 @@ export default function BootScreen({ onComplete }: BootScreenProps) {
           </motion.div>
 
           <motion.div
-            className="text-gray-400 text-[11px] -mt-1"
+            className="text-gray-400 text-[13px] -mt-1"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6 }}

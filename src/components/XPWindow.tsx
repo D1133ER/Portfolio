@@ -35,7 +35,6 @@ export default function XPWindow({
     restoreWindow,
     focusWindow,
     moveWindow,
-    resizeWindow,
     resizePositionWindow,
   } = useWindows();
 
@@ -238,9 +237,9 @@ export default function XPWindow({
 
   // ── Styles ──────────────────────────────────────────────────────────────────
   const posStyle = win.isMaximized
-    ? ({ position: 'absolute' as const, top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: 'calc(100% - 30px - env(safe-area-inset-bottom, 0px))' })
+    ? ({ position: 'absolute' as const, top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: 'calc(100% - 36px - env(safe-area-inset-bottom, 0px))' })
     : ({ position: 'absolute' as const, top: win.position.y, left: win.position.x, width: win.size.width, height: win.size.height,
-         maxWidth: 'calc(100vw - 4px)', maxHeight: 'calc(100dvh - 36px)' });
+         maxWidth: 'calc(100vw - 4px)', maxHeight: 'calc(100dvh - 42px)' });
 
   const titleGrad = isActive
     ? 'linear-gradient(180deg, var(--tb-from) 0%, var(--tb-mid) 50%, var(--tb-to) 100%)'
@@ -286,7 +285,7 @@ export default function XPWindow({
           onMouseDown={(e) => e.stopPropagation()}
           onClick={handleIconClick}
         >{win.icon}</span>
-        <span className="flex-1 text-white text-[11px] font-bold truncate" style={{ textShadow: '1px 1px 1px #0a2060' }}>
+        <span className="flex-1 text-white text-[13px] font-bold truncate" style={{ textShadow: '1px 1px 1px #0a2060' }}>
           {win.title}
         </span>
         {/* Drag grip — only visible on touch (via CSS) */}
@@ -300,22 +299,27 @@ export default function XPWindow({
         <div className="flex gap-0.5 flex-shrink-0">
           {/* Minimize */}
           <motion.button
-            className="w-[21px] h-[21px] rounded-[3px] border flex items-center justify-center text-white text-[11px] font-bold"
+            className="w-[24px] h-[24px] rounded-[3px] border flex items-center justify-center text-white text-[13px] font-bold"
             style={{ background: 'linear-gradient(180deg, #4fa0e8 0%, #2878c8 100%)', borderColor: '#1a4a90' }}
             whileHover={{ filter: 'brightness(1.3)' }} whileTap={{ scale: 0.88 }}
             onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => { e.stopPropagation(); playClick(); minimizeWindow(id); }}
             aria-label={`Minimize ${win.title}`}
           >
-            <span style={{ marginTop: 4, display: 'block', lineHeight: 1 }} aria-hidden="true">_</span>
+            <span style={{ marginTop: 5, display: 'block', lineHeight: 1 }} aria-hidden="true">_</span>
           </motion.button>
           {/* Maximize / Restore */}
           <motion.button
-            className="w-[21px] h-[21px] rounded-[3px] border flex items-center justify-center text-white text-[10px] font-bold"
+            className="w-[24px] h-[24px] rounded-[3px] border flex items-center justify-center text-white text-[12px] font-bold"
             style={{ background: 'linear-gradient(180deg, #4fa0e8 0%, #2878c8 100%)', borderColor: '#1a4a90' }}
             whileHover={{ filter: 'brightness(1.3)' }} whileTap={{ scale: 0.88 }}
             onMouseDown={(e) => e.stopPropagation()}
-            onClick={(e) => { e.stopPropagation(); playClick(); win.isMaximized ? restoreWindow(id) : maximizeWindow(id); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              playClick();
+              if (win.isMaximized) restoreWindow(id);
+              else maximizeWindow(id);
+            }}
             title={win.isMaximized ? 'Restore' : 'Maximize'}
             aria-label={win.isMaximized ? `Restore ${win.title}` : `Maximize ${win.title}`}
           >
@@ -323,7 +327,7 @@ export default function XPWindow({
           </motion.button>
           {/* Close */}
           <motion.button
-            className="w-[21px] h-[21px] rounded-[3px] border flex items-center justify-center text-white text-[11px] font-bold"
+            className="w-[24px] h-[24px] rounded-[3px] border flex items-center justify-center text-white text-[13px] font-bold"
             style={{ background: 'linear-gradient(180deg, #e86060 0%, #c03030 100%)', borderColor: '#901010' }}
             whileHover={{ filter: 'brightness(1.3)' }} whileTap={{ scale: 0.88 }}
             onMouseDown={(e) => e.stopPropagation()}
@@ -338,7 +342,7 @@ export default function XPWindow({
       {/* ── Menu Bar ── */}
       <div
         ref={menuBarRef}
-        className="h-[22px] bg-[#ece9d8] border-b border-[#aaa] flex items-center px-1 flex-shrink-0 relative z-[205]"
+        className="h-[26px] bg-[#ece9d8] border-b border-[#aaa] flex items-center px-1 flex-shrink-0 relative z-[205]"
       >
         {menuItems.map((item) => {
           const isOpen = menuOpen === item;
@@ -346,7 +350,7 @@ export default function XPWindow({
           return (
             <div key={item} className="relative">
               <motion.span
-                className={`px-2 py-0.5 text-[11px] cursor-pointer rounded-sm inline-block select-none ${
+                className={`px-2 py-0.5 text-[13px] cursor-pointer rounded-sm inline-block select-none ${
                   isOpen ? 'bg-[#316ac5] text-white' : ''
                 }`}
                 whileHover={{ backgroundColor: '#316ac5', color: '#fff' }}
@@ -358,7 +362,7 @@ export default function XPWindow({
               <AnimatePresence>
                 {isOpen && entries.length > 0 && (
                   <motion.div
-                    className="absolute left-0 top-[22px] min-w-[170px]"
+                    className="absolute left-0 top-[26px] min-w-[170px]"
                     style={{
                       background: '#ece9d8',
                       border: '1px solid #888',
@@ -378,7 +382,7 @@ export default function XPWindow({
                       ) : (
                         <div
                           key={idx}
-                          className={`px-4 py-[3px] text-[11px] whitespace-nowrap ${
+                          className={`px-4 py-[3px] text-[13px] whitespace-nowrap ${
                             entry.disabled
                               ? 'text-[#aaa] cursor-default'
                               : 'cursor-pointer hover:bg-[#316ac5] hover:text-white'
@@ -409,7 +413,7 @@ export default function XPWindow({
 
       {/* ── Status Bar ── */}
       {statusText && (
-        <div className="h-[20px] bg-[#ece9d8] border-t border-[#aaa] flex items-center px-2 text-[10px] text-[#444] gap-2 flex-shrink-0">
+        <div className="h-[24px] bg-[#ece9d8] border-t border-[#aaa] flex items-center px-2 text-[12px] text-[#444] gap-2 flex-shrink-0">
           {statusText.split('|').map((part, idx) => (
             <span key={idx} className={idx > 0 ? 'border-l border-[#aaa] pl-2' : ''}>
               {part.trim()}
@@ -448,7 +452,7 @@ export default function XPWindow({
                 ) : (
                   <div
                     key={i}
-                    className={`px-4 py-[3px] text-[11px] cursor-pointer ${
+                    className={`px-4 py-[3px] text-[13px] cursor-pointer ${
                       item.disabled ? 'text-[#aaa]' : 'hover:bg-[#316ac5] hover:text-white'
                     }`}
                     onClick={(e) => { e.stopPropagation(); if (!item.disabled) item.action(); }}

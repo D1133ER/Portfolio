@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useWindows } from '@/context/WindowContext';
 
@@ -9,19 +9,7 @@ export default function AltTabSwitcher() {
   const [visible, setVisible] = useState(false);
   const [selectedIdx, setSelectedIdx] = useState(0);
 
-  const openWindows = windows.filter((w) => w.isOpen);
-
-  // Refs so event handlers always read the latest values without stale closures
-  const openWindowsRef = useRef(openWindows);
-  openWindowsRef.current = openWindows;
-  const visibleRef = useRef(visible);
-  visibleRef.current = visible;
-  const selectedIdxRef = useRef(selectedIdx);
-  selectedIdxRef.current = selectedIdx;
-  const focusWindowRef = useRef(focusWindow);
-  focusWindowRef.current = focusWindow;
-  const restoreWindowRef = useRef(restoreWindow);
-  restoreWindowRef.current = restoreWindow;
+  const openWindows = useMemo(() => windows.filter((w) => w.isOpen), [windows]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -31,11 +19,10 @@ export default function AltTabSwitcher() {
       const isCtrlTab = e.ctrlKey && e.key === 'Tab';
       if (!isAltTab && !isCtrlTab) return;
       e.preventDefault();
-      const wins  = openWindowsRef.current;
-      const count = wins.length;
+      const count = openWindows.length;
       if (count === 0) return;
 
-      if (!visibleRef.current) {
+      if (!visible) {
         setSelectedIdx(e.shiftKey ? count - 1 : Math.min(1, count - 1));
         setVisible(true);
       } else {
@@ -47,15 +34,15 @@ export default function AltTabSwitcher() {
 
     const onKeyUp = (e: KeyboardEvent) => {
       // Commit selection when Alt or Ctrl is released
-      if ((e.key === 'Alt' || e.key === 'Control') && visibleRef.current) {
+      if ((e.key === 'Alt' || e.key === 'Control') && visible) {
         setVisible(false);
-        const w = openWindowsRef.current[selectedIdxRef.current];
+        const w = openWindows[selectedIdx];
         if (w) {
-          if (w.isMinimized) restoreWindowRef.current(w.id);
-          focusWindowRef.current(w.id);
+          if (w.isMinimized) restoreWindow(w.id);
+          focusWindow(w.id);
         }
       }
-      if (e.key === 'Escape' && visibleRef.current) {
+      if (e.key === 'Escape' && visible) {
         setVisible(false);
       }
     };
@@ -66,7 +53,7 @@ export default function AltTabSwitcher() {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, []); // empty deps — refs always carry the latest values
+  }, [openWindows, visible, selectedIdx, focusWindow, restoreWindow]);
 
   if (!visible || openWindows.length === 0) return null;
 
@@ -96,7 +83,7 @@ export default function AltTabSwitcher() {
           exit={{ scale: 0.9 }}
         >
           {/* Title of selected window */}
-          <div className="text-white text-[11px] font-bold text-center" style={{ textShadow: '0 1px 4px #000' }}>
+          <div className="text-white text-[13px] font-bold text-center" style={{ textShadow: '0 1px 4px #000' }}>
             {selectedWin?.title ?? ''}
           </div>
 
@@ -122,7 +109,7 @@ export default function AltTabSwitcher() {
                 <span style={{ fontSize: 26 }}>{w.icon}</span>
                 <span
                   className="text-white text-center leading-tight"
-                  style={{ fontSize: 9, maxWidth: 60, wordBreak: 'break-word' }}
+                  style={{ fontSize: 12, maxWidth: 72, wordBreak: 'break-word' }}
                 >
                   {w.title.split('—')[0].trim()}
                 </span>
@@ -130,7 +117,7 @@ export default function AltTabSwitcher() {
             ))}
           </div>
 
-          <div className="text-[#aab4d8] text-[9px] text-center">
+          <div className="text-[#aab4d8] text-[12px] text-center">
             Alt+Tab / Ctrl+Tab to cycle · release modifier to switch
           </div>
         </motion.div>

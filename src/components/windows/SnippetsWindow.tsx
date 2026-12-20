@@ -73,7 +73,7 @@ function HighlightedCode({ code, lang }: { code: string; lang: string }) {
   const tokens = tokenise(code, lang);
   return (
     <pre
-      className="text-[10px] leading-[1.65] overflow-auto p-3 m-0"
+      className="text-[12px] leading-[1.65] overflow-auto p-3 m-0"
       style={{ background: '#1e1e1e', color: '#d4d4d4', fontFamily: 'Consolas, "Courier New", monospace', whiteSpace: 'pre' }}
     >
       {tokens.map((t, i) => (
@@ -123,16 +123,16 @@ export default function SnippetsWindow() {
         {/* Sidebar — file list (hidden on small screens) */}
         <div className="hidden sm:flex w-[160px] flex-shrink-0 flex-col border-r border-[#b8b5a8] overflow-y-auto"
           style={{ background: '#252526' }}>
-          <div className="text-[9px] font-bold px-3 py-1.5 text-[#bbb] uppercase tracking-wider border-b border-[#3e3e3e]">
+          <div className="text-[12px] font-bold px-3 py-1.5 text-[#bbb] uppercase tracking-wider border-b border-[#3e3e3e]">
             EXPLORER
           </div>
-          <div className="text-[9px] font-bold px-3 py-1 text-[#bbb] uppercase tracking-wider opacity-60">
+          <div className="text-[12px] font-bold px-3 py-1 text-[#bbb] uppercase tracking-wider opacity-60">
             📁 SNIPPETS
           </div>
           {codeSnippets.map((s, i) => (
             <button
               key={i}
-              className="w-full text-left px-4 py-1.5 text-[10px] truncate cursor-pointer"
+              className="w-full text-left px-4 py-1.5 text-[12px] truncate cursor-pointer"
               style={{
                 background: activeIdx === i ? '#37373d' : 'transparent',
                 color: activeIdx === i ? '#ffffff' : '#cccccc',
@@ -152,7 +152,7 @@ export default function SnippetsWindow() {
           <div className="flex items-center border-b border-[#3e3e3e]" style={{ background: '#2d2d2d' }}>
             {/* Mobile snippet selector */}
             <select
-              className="sm:hidden text-[10px] px-1 py-1 bg-[#1e1e1e] text-[#ccc] border-r border-[#3e3e3e] max-w-[120px] cursor-pointer"
+              className="sm:hidden text-[12px] px-1 py-1 bg-[#1e1e1e] text-[#ccc] border-r border-[#3e3e3e] max-w-[120px] cursor-pointer"
               value={activeIdx}
               onChange={(e) => { setActiveIdx(Number(e.target.value)); setCopied(false); }}
             >
@@ -160,7 +160,7 @@ export default function SnippetsWindow() {
                 <option key={i} value={i}>{s.title}</option>
               ))}
             </select>
-            <div className="hidden sm:flex px-3 py-1.5 text-[10px] items-center gap-1.5"
+            <div className="hidden sm:flex px-3 py-1.5 text-[12px] items-center gap-1.5"
               style={{ background: '#1e1e1e', color: '#ccc', borderRight: '1px solid #3e3e3e' }}>
               <span>{snippet.lang === 'python' ? '🐍' : '⚡'}</span>
               <span className="truncate max-w-[100px]">{snippet.title}.{snippet.lang === 'typescript' ? 'ts' : 'py'}</span>
@@ -170,14 +170,14 @@ export default function SnippetsWindow() {
             {/* Toolbar */}
             <div className="flex items-center gap-1 px-2">
               <button
-                className="text-[9px] px-2 py-0.5 rounded cursor-pointer"
+                className="text-[12px] px-2 py-0.5 rounded cursor-pointer"
                 style={{ background: lineNums ? '#37373d' : 'transparent', color: '#ccc' }}
                 onClick={() => setLineNums((v) => !v)}
               >
                 #
               </button>
               <motion.button
-                className="text-[9px] px-2 py-0.5 text-white cursor-pointer"
+                className="text-[12px] px-2 py-0.5 text-white cursor-pointer"
                 style={{ background: copied ? '#2e7d32' : '#0e639c', borderRadius: 2 }}
                 whileHover={{ filter: 'brightness(1.2)' }}
                 whileTap={{ scale: 0.95 }}
@@ -189,7 +189,7 @@ export default function SnippetsWindow() {
           </div>
 
           {/* Description bar */}
-          <div className="px-3 py-1.5 text-[10px] border-b border-[#3e3e3e] truncate"
+          <div className="px-3 py-1.5 text-[12px] border-b border-[#3e3e3e] truncate"
             style={{ background: '#2d2d2d', color: '#9cdcfe' }}>
             💡 {snippet.description}
           </div>
@@ -198,7 +198,7 @@ export default function SnippetsWindow() {
           <div className="flex-1 overflow-auto" style={{ background: '#1e1e1e' }}>
             <div className="flex">
               {lineNums && (
-                <div className="text-[10px] leading-[1.65] text-right select-none px-2 pt-3"
+                <div className="text-[12px] leading-[1.65] text-right select-none px-2 pt-3"
                   style={{
                     fontFamily: 'Consolas, monospace',
                     color: '#858585',
@@ -219,7 +219,7 @@ export default function SnippetsWindow() {
           </div>
 
           {/* Status bar */}
-          <div className="flex items-center gap-4 px-3 py-0.5 text-[9px] flex-shrink-0"
+          <div className="flex items-center gap-4 px-3 py-0.5 text-[12px] flex-shrink-0"
             style={{ background: '#007acc', color: 'white' }}>
             <span>{snippet.lang.toUpperCase()}</span>
             <span>{lines.length} lines</span>

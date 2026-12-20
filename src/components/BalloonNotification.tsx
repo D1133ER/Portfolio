@@ -70,7 +70,7 @@ export default function BalloonNotifications() {
           >
             {/* Balloon body */}
             <div
-              className="max-w-[230px] rounded-sm text-[10px] leading-snug"
+              className="max-w-[230px] rounded-sm text-[12px] leading-snug"
               style={{
                 background: '#ffffe1',
                 border: '1px solid #7f7f7f',
@@ -87,7 +87,7 @@ export default function BalloonNotifications() {
                   <span className="truncate">{b.title}</span>
                 </span>
                 <button
-                  className="text-[12px] text-[#777] hover:text-black leading-none flex-shrink-0 cursor-pointer"
+                  className="text-[13px] text-[#777] hover:text-black leading-none flex-shrink-0 cursor-pointer"
                   onClick={() => dismiss(b.id)}
                   aria-label="Dismiss"
                 >

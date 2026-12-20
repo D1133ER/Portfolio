@@ -9,6 +9,8 @@ import {
   softSkills,
   languages,
   projects,
+  profile,
+  educationData,
 } from '@/data/portfolio';
 
 // ─── constants ────────────────────────────────────────────────────────────────
@@ -70,14 +72,14 @@ Available commands:
 
 function buildWhoami() {
   return `
-Nischal Bhandari
+${profile.name}
 ${hr()}
-Role       : IT Professional & Full-Stack Developer
-Location   : Pokhara, Nepal
-Status     : Open to Opportunities
-Email      : nischalbhandari11@gmail.com
-GitHub     : github.com/nischalbhandari
-LinkedIn   : linkedin.com/in/nischalbhandari
+Role       : ${profile.role}
+Location   : ${profile.location}
+Status     : ${profile.availability}
+Email      : ${profile.email}
+GitHub     : ${profile.githubLabel}
+LinkedIn   : ${profile.linkedinLabel}
 ${hr()}
 3+ years of hands-on experience spanning IT infrastructure,
 full-stack web development, software testing, and language
@@ -92,7 +94,7 @@ function buildNeofetch() {
        .xXXXXXXx.       nischal@PORTFOLIO-XP
       xXXXXXXXXXXx      ${hr(19)}
      xXXXXXXXXXXXXx     OS:        Windows XP Pro SP3 (Portfolio Ed.)
-    xXXXXX  XXXXXXXx    Host:      nischal-portfolio.vercel.app
+    xXXXXX  XXXXXXXx    Host:      ${profile.siteLabel}
    xXXX       XXXXXXx   Kernel:    Next.js 16.1.7 + React 19
   xXXX   ███░  XXXXXx   Shell:     cmd.exe v2.0
  xXXXX   ░░░   XXXXXXx  Resolution: ${typeof window !== 'undefined' ? window.screen.width : 1920}x${typeof window !== 'undefined' ? window.screen.height : 1080}
@@ -104,7 +106,7 @@ xXXXXXXXXXXXXXXXXXXXXx  Terminal:  Custom CmdWindow.exe
      XXXXXXXXXX        
       XXXXXXXX          Skills:    JS • Angular • Python • Node
        XXXXXX           Projects:  ${projects.length} · Certs: 9 · Langs: 4
-        XXXX            Contact:   nischalbhandari11@gmail.com
+        XXXX            Contact:   ${profile.email}
          XX             
 `.trim();
 }
@@ -166,19 +168,10 @@ function buildProjectDetail(n: number) {
 }
 
 function buildEdu() {
-  return `
-Academic Background
-${hr()}
-  🎓  BSc Information Technology
-      Pokhara University  |  Graduated 2024
-
-  📘  +2 Science (Intermediate)
-      NEB Board
-
-  🏫  SLC (School Leaving Certificate)
-      Government School
-${hr()}
-  `;
+  const entries = educationData.map(
+    (e) => `  ${e.icon}  ${e.degree}\n      ${e.institution}  |  ${e.year}`
+  ).join('\n\n');
+  return `Academic Background\n${hr()}\n${entries}\n${hr()}`;
 }
 
 function buildSysInfo() {
@@ -460,7 +453,7 @@ export default function CmdWindow() {
       case 'cv': {
         push('success', 'Opening CV for download...');
         const link = document.createElement('a');
-        link.href     = '/nischal-bhandari-cv.pdf';
+        link.href     = profile.cvPath;
         link.download = 'Nischal-Bhandari-CV.pdf';
         document.body.appendChild(link);
         link.click();
@@ -470,12 +463,12 @@ export default function CmdWindow() {
 
       case 'github':
         push('success', 'Opening GitHub profile...');
-        window.open('https://github.com/Nischal00', '_blank', 'noopener,noreferrer');
+        window.open(profile.github, '_blank', 'noopener,noreferrer');
         break;
 
       case 'linkedin':
         push('success', 'Opening LinkedIn profile...');
-        window.open('https://www.linkedin.com/in/nischal-bhandari-708b712a3/', '_blank', 'noopener,noreferrer');
+        window.open(profile.linkedin, '_blank', 'noopener,noreferrer');
         break;
 
       default:
@@ -488,6 +481,18 @@ export default function CmdWindow() {
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Ctrl+L clears the screen, Ctrl+C cancels the current input
+    if (e.ctrlKey && e.key.toLowerCase() === 'l') {
+      e.preventDefault();
+      setLines([]);
+      return;
+    }
+    if (e.ctrlKey && e.key.toLowerCase() === 'c' && !matrix) {
+      e.preventDefault();
+      push('output', '^C');
+      setInput('');
+      return;
+    }
     if (e.key === 'Enter') {
       const cmd = input;
       setHistory((h) => [cmd, ...h].slice(0, 100));
@@ -559,7 +564,7 @@ Contact nischalbhandari11@gmail.com or your nearest recruiter.`;
             Windows
           </div>
           <pre className="whitespace-pre-wrap">{BSOD_TEXT}</pre>
-          <div className="mt-6 text-[11px] opacity-70">(Click anywhere to dismiss)</div>
+          <div className="mt-6 text-[13px] opacity-70">(Click anywhere to dismiss)</div>
         </div>
       )}
 
@@ -575,13 +580,13 @@ Contact nischalbhandari11@gmail.com or your nearest recruiter.`;
           onClick={() => setMatrix(false)}
         >
           <canvas ref={canvasRef} className="w-full h-full" />
-          <div className="absolute top-2 right-3 text-green-400 text-[10px] opacity-50 font-mono">
+          <div className="absolute top-2 right-3 text-green-400 text-[12px] opacity-50 font-mono">
             Click or Esc to exit
           </div>
         </div>
       ) : (
         <div
-          className="w-full h-full bg-black text-[#c0c0c0] font-mono text-[11px] flex flex-col overflow-y-auto p-2"
+          className="w-full h-full bg-black text-[#c0c0c0] font-mono text-[13px] flex flex-col overflow-y-auto p-2"
           style={{ cursor: 'text' }}
           onClick={(e) => {
             const inp = e.currentTarget.querySelector('input') as HTMLInputElement | null;
@@ -601,7 +606,7 @@ Contact nischalbhandari11@gmail.com or your nearest recruiter.`;
           <div className="flex items-center gap-1 mt-1">
             <span className="text-[#50fa7b] flex-shrink-0 select-none">{PROMPT}</span>
             <input
-              className="flex-1 bg-transparent text-white outline-none border-none font-mono text-[11px] caret-white"
+              className="flex-1 bg-transparent text-white outline-none border-none font-mono text-[13px] caret-white"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}

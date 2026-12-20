@@ -31,7 +31,7 @@ export default function TimelineWindow() {
         <div className="flex gap-0.5 mb-3 border-b border-[#b8b5a8]">
           {(['Career', 'TechDNA'] as Tab[]).map((t) => (
             <button key={t} onClick={() => setActiveTab(t)}
-              className={`px-4 py-1 text-[11px] border-t border-x cursor-pointer transition-colors ${
+              className={`px-4 py-1 text-[13px] border-t border-x cursor-pointer transition-colors ${
                 activeTab === t
                   ? 'bg-[#ece9d8] border-[#b8b5a8] font-bold -mb-px z-10 relative'
                   : 'bg-[#d4d0c8] border-[#b8b5a8] text-[#444] hover:bg-[#dddad3]'
@@ -73,15 +73,15 @@ export default function TimelineWindow() {
                   <div className="flex items-center gap-2 px-3 py-2">
                     <span className="text-base flex-shrink-0">{ev.icon}</span>
                     <div className="flex-1 min-w-0">
-                      <div className="font-bold text-[11px] text-[#0a246a] truncate">{ev.role}</div>
-                      <div className="text-[10px] text-[#555] truncate">{ev.company}</div>
+                      <div className="font-bold text-[13px] text-[#0a246a] truncate">{ev.role}</div>
+                      <div className="text-[12px] text-[#555] truncate">{ev.company}</div>
                     </div>
                     <div className="text-right flex-shrink-0">
-                      <div className="text-[9px] font-bold px-1.5 py-0.5 text-white" style={{ background: ev.color }}>
+                      <div className="text-[12px] font-bold px-1.5 py-0.5 text-white" style={{ background: ev.color }}>
                         {ev.dur}
                       </div>
                     </div>
-                    <span className="text-[10px] text-[#888] ml-1">{expanded === i ? '▲' : '▼'}</span>
+                    <span className="text-[12px] text-[#888] ml-1">{expanded === i ? '▲' : '▼'}</span>
                   </div>
 
                   <AnimatePresence>
@@ -95,14 +95,14 @@ export default function TimelineWindow() {
                       >
                         <div className="px-3 pb-2.5 border-t border-[#c0bdb0]">
                           {ev.achievement && (
-                            <p className="text-[10px] text-[#333] mt-2 mb-2 leading-relaxed">
+                            <p className="text-[12px] text-[#333] mt-2 mb-2 leading-relaxed">
                               🏆 {ev.achievement}
                             </p>
                           )}
                           {ev.skills.length > 0 && (
                             <div className="flex flex-wrap gap-1">
                               {ev.skills.map((s) => (
-                                <span key={s} className="text-[9px] px-1.5 py-0.5 border border-[#b8b5a8]"
+                                <span key={s} className="text-[12px] px-1.5 py-0.5 border border-[#b8b5a8]"
                                   style={{ background: '#d4d0c8' }}>
                                   {s}
                                 </span>
@@ -122,7 +122,7 @@ export default function TimelineWindow() {
         {/* ── Tech DNA Tab ── */}
         {activeTab === 'TechDNA' && (
           <div className="flex flex-col gap-2">
-            <div className="text-[10px] text-[#555] mb-1">
+            <div className="text-[12px] text-[#555] mb-1">
               Hover a phase to see technologies learned. Click to expand.
             </div>
             {techEvolution.map((phase, i) => (
@@ -139,13 +139,13 @@ export default function TimelineWindow() {
               >
                 <div className="flex items-center gap-3 px-3 py-2">
                   <div
-                    className="text-white text-[10px] font-bold px-2 py-1 flex-shrink-0 min-w-[40px] text-center"
+                    className="text-white text-[12px] font-bold px-2 py-1 flex-shrink-0 min-w-[40px] text-center"
                     style={{ background: phase.color }}
                   >
                     {phase.year}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-[10px] font-bold text-[#0a246a] mb-1">{phase.phase}</div>
+                    <div className="text-[12px] font-bold text-[#0a246a] mb-1">{phase.phase}</div>
                     <div className="h-2 bg-[#d4d0c8] overflow-hidden">
                       <motion.div
                         className="h-full"
@@ -156,7 +156,7 @@ export default function TimelineWindow() {
                       />
                     </div>
                   </div>
-                  <span className="text-[9px] text-[#888] ml-1 flex-shrink-0">
+                  <span className="text-[12px] text-[#888] ml-1 flex-shrink-0">
                     {phase.techs.length} techs
                   </span>
                 </div>
@@ -175,7 +175,7 @@ export default function TimelineWindow() {
                           {phase.techs.map((t) => (
                             <span
                               key={t}
-                              className="text-[9px] px-1.5 py-0.5 text-white font-bold"
+                              className="text-[12px] px-1.5 py-0.5 text-white font-bold"
                               style={{ background: phase.color }}
                             >
                               {t}
@@ -191,7 +191,7 @@ export default function TimelineWindow() {
 
             {/* Growth bar chart */}
             <div className="mt-2 border border-[#b8b5a8] p-2.5" style={{ background: '#ece9d8' }}>
-              <div className="text-[10px] font-bold text-[#0a246a] mb-2">📈 Growth Summary</div>
+              <div className="text-[12px] font-bold text-[#0a246a] mb-2">📈 Growth Summary</div>
               <div className="flex items-end gap-1 h-[50px]">
                 {techEvolution.map((p, i) => (
                   <motion.div key={i} className="flex-1 flex flex-col items-center gap-0.5">
@@ -202,7 +202,7 @@ export default function TimelineWindow() {
                       animate={{ height: `${(p.techs.length / 5) * 44}px` }}
                       transition={{ delay: i * 0.1, duration: 0.5 }}
                     />
-                    <span className="text-[7px] text-[#777]">{String(p.year).slice(2)}</span>
+                    <span className="text-[12px] text-[#777]">{String(p.year).slice(2)}</span>
                   </motion.div>
                 ))}
               </div>

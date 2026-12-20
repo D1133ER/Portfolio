@@ -124,20 +124,20 @@ a:focus-visible {
 
   /* Slightly larger taskbar on touch devices for easier tapping */
   .xp-taskbar {
-    height: calc(36px + env(safe-area-inset-bottom, 0px)) !important;
+    height: calc(44px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
 
 /* ── XP title bar touch improvements ─────────────────────────────── */
 /* Taller, easier-to-grab title bar on touch screens */
 .xp-titlebar {
-  height: 26px;
-  min-height: 26px;
+  height: 32px;
+  min-height: 32px;
 }
 @media (pointer: coarse) {
   .xp-titlebar {
-    height: 38px !important;
-    min-height: 38px !important;
+    height: 44px !important;
+    min-height: 44px !important;
   }
   /* Visual drag grip dots — only shown on touch */
   .xp-drag-grip { display: flex !important; }
@@ -167,7 +167,7 @@ a:focus-visible {
   padding-right: env(safe-area-inset-right, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
   /* Grow the taskbar height to absorb the bottom safe area */
-  height: calc(30px + env(safe-area-inset-bottom, 0px));
+  height: calc(36px + env(safe-area-inset-bottom, 0px));
 }
 
 .xp-desktop-icons {
@@ -216,7 +216,7 @@ a:focus-visible {
 
   /* Compact the desktop icon grid for narrow row height */
   .xp-desktop-icons {
-    max-height: calc(100dvh - 50px) !important;
+    max-height: calc(100dvh - 56px) !important;
   }
 
   /* Login screen: reduce avatar and gaps */

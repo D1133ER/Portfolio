@@ -7,15 +7,15 @@ import { projects } from '@/data/portfolio';
 const addressBar = (
   <div className="bg-[#ece9d8] border-b border-[#aaa] px-2 py-1 flex items-center gap-2">
     <div className="flex gap-0.5">
-      <button className="text-[10px] px-2 py-0.5 bg-[#d4d0c8] border border-[#999] rounded-sm hover:bg-[#e0ddd5] text-[#0a246a]">◀</button>
-      <button className="text-[10px] px-2 py-0.5 bg-[#d4d0c8] border border-[#999] rounded-sm opacity-40 cursor-not-allowed text-[#0a246a]">▶</button>
-      <button className="text-[10px] px-2 py-0.5 bg-[#d4d0c8] border border-[#999] rounded-sm hover:bg-[#e0ddd5] text-[#0a246a]">▲</button>
+      <button className="text-[12px] px-2 py-0.5 bg-[#d4d0c8] border border-[#999] rounded-sm hover:bg-[#e0ddd5] text-[#0a246a]">◀</button>
+      <button className="text-[12px] px-2 py-0.5 bg-[#d4d0c8] border border-[#999] rounded-sm opacity-40 cursor-not-allowed text-[#0a246a]">▶</button>
+      <button className="text-[12px] px-2 py-0.5 bg-[#d4d0c8] border border-[#999] rounded-sm hover:bg-[#e0ddd5] text-[#0a246a]">▲</button>
     </div>
-    <div className="flex-1 flex items-center bg-white border border-[#999] px-2 py-0.5 text-[10px] gap-1.5 min-w-0">
+    <div className="flex-1 flex items-center bg-white border border-[#999] px-2 py-0.5 text-[12px] gap-1.5 min-w-0">
       <span>📁</span>
       <span className="text-[#0a246a] truncate">C:\My Documents\Projects</span>
     </div>
-    <button className="text-[10px] px-1.5 py-0.5 bg-[#d4d0c8] border border-[#999] rounded-sm hover:bg-[#e0ddd5] text-[#0a246a]">⊞</button>
+    <button className="text-[12px] px-1.5 py-0.5 bg-[#d4d0c8] border border-[#999] rounded-sm hover:bg-[#e0ddd5] text-[#0a246a]">⊞</button>
   </div>
 );
 
@@ -47,8 +47,8 @@ export default function ProjectsWindow() {
               <span className="text-4xl leading-none">{project.icon}</span>
             </div>
             <div className="text-center">
-              <span className="block text-[10px] font-bold text-[#003cad] leading-tight">{project.name}</span>
-              <span className="block text-[8px] text-[#737687] mt-0.5">
+              <span className="block text-[12px] font-bold text-[#003cad] leading-tight">{project.name}</span>
+              <span className="block text-[12px] text-[#737687] mt-0.5">
                 Folder · {project.tech.slice(0, 2).join(' · ')}
               </span>
             </div>
@@ -69,13 +69,13 @@ export default function ProjectsWindow() {
           >
             <span className="text-lg leading-none flex-shrink-0 mt-0.5">{project.icon}</span>
             <div className="min-w-0 flex-1">
-              <div className="text-[10px] font-bold text-[#003cad]">{project.name}</div>
-              <p className="text-[9px] text-[#434655] leading-relaxed mt-0.5 line-clamp-2">{project.description}</p>
+              <div className="text-[12px] font-bold text-[#003cad]">{project.name}</div>
+              <p className="text-[12px] text-[#434655] leading-relaxed mt-0.5 line-clamp-2">{project.description}</p>
               <div className="flex flex-wrap gap-0.5 mt-1">
                 {project.tech.map((t, j) => (
                   <motion.span
                     key={t}
-                    className="inline-block text-[7px] px-1.5 py-0.5 rounded-sm text-white font-bold"
+                    className="inline-block text-[12px] px-1.5 py-0.5 rounded-sm text-white font-bold"
                     style={{ background: techColor(j) }}
                     initial={{ opacity: 0, scale: 0 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -94,7 +94,7 @@ export default function ProjectsWindow() {
                       href={project.github}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-0.5 text-[8px] px-1.5 py-0.5 border border-[#999] hover:bg-[#316ac5] hover:text-white hover:border-[#316ac5] transition-colors"
+                      className="flex items-center gap-0.5 text-[12px] px-1.5 py-0.5 border border-[#999] hover:bg-[#316ac5] hover:text-white hover:border-[#316ac5] transition-colors"
                       style={{ background: 'linear-gradient(180deg,#ece9d8,#d4d0c8)', color: '#003cad' }}
                       onClick={(e) => e.stopPropagation()}
                       aria-label={`View ${project.name} on GitHub`}
@@ -107,7 +107,7 @@ export default function ProjectsWindow() {
                       href={project.live}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-0.5 text-[8px] px-1.5 py-0.5 border border-[#999] hover:bg-[#316ac5] hover:text-white hover:border-[#316ac5] transition-colors"
+                      className="flex items-center gap-0.5 text-[12px] px-1.5 py-0.5 border border-[#999] hover:bg-[#316ac5] hover:text-white hover:border-[#316ac5] transition-colors"
                       style={{ background: 'linear-gradient(180deg,#ece9d8,#d4d0c8)', color: '#003cad' }}
                       onClick={(e) => e.stopPropagation()}
                       aria-label={`View ${project.name} live site`}

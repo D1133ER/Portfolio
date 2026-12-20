@@ -1,5 +1,42 @@
 import { JobData, ProjectData, SkillData, CertData, TechPhase, GermanWord, CodeSnippet } from '@/types';
 
+// ── Single source of truth for identity, links, and contact details ──────────
+export const profile = {
+  name: 'Nischal Bhandari',
+  role: 'IT Professional & Full-Stack Developer',
+  location: 'Pokhara, Nepal',
+  email: 'nischalbhandari11@gmail.com',
+  siteUrl: 'https://nischalbhandari9825.com.np',
+  siteLabel: 'nischalbhandari9825.com.np',
+  github: 'https://github.com/Nischal00',
+  githubLabel: 'github.com/Nischal00',
+  linkedin: 'https://www.linkedin.com/in/nischal-bhandari-708b712a3/',
+  linkedinLabel: 'linkedin.com/in/nischal-bhandari-708b712a3',
+  cvPath: '/nischal-bhandari-cv.pdf',
+  availability: 'Open to Opportunities',
+} as const;
+
+export const educationData = [
+  {
+    icon: '🎓',
+    degree: 'Bachelor of Information Technology',
+    institution: 'Informatics College Pokhara & London Metropolitan University',
+    year: '2021 – 2024',
+  },
+  {
+    icon: '📋',
+    degree: 'Higher Secondary Education (+2)',
+    institution: 'Global Collegiate Higher Secondary School',
+    year: '2014 – 2016',
+  },
+  {
+    icon: '📄',
+    degree: 'School Leaving Certificate (SLC)',
+    institution: 'Global Collegiate Higher Secondary School',
+    year: '2014',
+  },
+];
+
 export const jobData: Record<string, JobData> = {
   kaski: {
     role: 'IT Officer',

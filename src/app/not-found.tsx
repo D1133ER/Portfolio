@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { profile } from '@/data/portfolio';
 
 export default function NotFound() {
   const [glitchText, setGlitchText] = useState('');
@@ -47,7 +48,7 @@ export default function NotFound() {
         {/* Title block */}
         <div className="mb-6">
           <span
-            className="inline-block px-2 py-0.5 text-[14px] font-bold"
+            className="inline-block px-2 py-0.5 text-[15px] font-bold"
             style={{ background: '#aaa', color: '#000080' }}
           >
             Windows
@@ -55,13 +56,13 @@ export default function NotFound() {
         </div>
 
         {/* BSOD content */}
-        <div className="text-[14px] leading-relaxed space-y-4">
+        <div className="text-[15px] leading-relaxed space-y-4">
           <p>
             A problem has been detected and the page you requested has been
             stopped to prevent damage to your browsing experience.
           </p>
 
-          <p className="font-bold font-mono text-[13px] tracking-wide">
+          <p className="font-bold font-mono text-[14px] tracking-wide">
             {glitchText || 'PAGE_NOT_FOUND'}
           </p>
 
@@ -76,10 +77,10 @@ export default function NotFound() {
           </p>
 
           <p className="font-bold mt-6">Technical information:</p>
-          <p className="font-mono text-[12px]">
+          <p className="font-mono text-[13px]">
             *** STOP: 0x00000404 (0x00000001, 0x00000000, 0xNOTF0UND)
           </p>
-          <p className="font-mono text-[12px]">
+          <p className="font-mono text-[13px]">
             *** page.sys — Address FFFFF404 base at FFFFF000
           </p>
         </div>
@@ -88,16 +89,16 @@ export default function NotFound() {
         <div className="mt-10">
           <Link
             href="/"
-            className="inline-block px-6 py-2.5 text-[12px] font-bold text-white border border-white/50 hover:bg-white/10 transition-colors"
+            className="inline-block px-6 py-2.5 text-[13px] font-bold text-white border border-white/50 hover:bg-white/10 transition-colors"
           >
             Press any key to return to Desktop...
           </Link>
         </div>
 
         {/* Memory dump animation */}
-        <div className="mt-6 text-[11px] opacity-60 font-mono">
+        <div className="mt-6 text-[13px] opacity-60 font-mono">
           <p>Physical memory dump complete.</p>
-          <p>Contact administrator: nischalbhandari11@gmail.com</p>
+          <p>Contact administrator: {profile.email}</p>
         </div>
       </div>
     </div>

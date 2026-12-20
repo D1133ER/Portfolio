@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
+import { profile } from '@/data/portfolio';
 
-const siteUrl = 'https://nischalbhandari9825.com.np';
+const siteUrl = profile.siteUrl;
 
 export default function manifest(): MetadataRoute.Manifest {
   return {

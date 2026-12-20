@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import XPWindow from '../XPWindow';
 import { germanWords } from '@/data/portfolio';
@@ -32,6 +32,14 @@ function buildChoices(correct: string, pool: string[]): string[] {
   return shuffle([correct, ...wrong]);
 }
 
+const DE_POOL = germanWords.map((w) => w.de);
+const EN_POOL = germanWords.map((w) => w.en);
+
+function buildChoicesFor(word: (typeof germanWords)[number], dir: Direction): string[] {
+  const correct = dir === 'de→en' ? word.en : word.de;
+  return buildChoices(correct, dir === 'de→en' ? EN_POOL : DE_POOL);
+}
+
 function getBadge(n: number) {
   return [...BADGES].reverse().find((b) => n >= b.threshold) ?? null;
 }
@@ -48,20 +56,18 @@ export default function QuizWindow() {
   const [bestStreak,  setBestStreak]  = useState(0);
   const [score,       setScore]       = useState(0);
   const [wrongAnswers, setWrongAnswers] = useState<WrongAnswer[]>([]);
-  const [highScores,  setHighScores]  = useState<QuizHighScores>({});
+  const [highScores,  setHighScores]  = useState<QuizHighScores>(() => getQuizHighScores());
   const [reviewTab,   setReviewTab]   = useState<'summary' | 'mistakes'>('summary');
 
-  // Speed bonus: track time per question
-  const questionStartRef = useRef<number>(Date.now());
-
-  // Load high scores on mount
-  useEffect(() => { setHighScores(getQuizHighScores()); }, []);
+  // Speed bonus: track time per question (set when quiz/question starts)
+  const questionStartRef = useRef<number>(0);
 
   const startQuiz = useCallback((dir: Direction) => {
     setDirection(dir);
     const qs = shuffle(germanWords);
     setQuestions(qs);
     setQIndex(0);
+    setChoices(buildChoicesFor(qs[0], dir));
     setCorrect(0);
     setStreak(0);
     setBestStreak(0);
@@ -72,18 +78,6 @@ export default function QuizWindow() {
     setMode('playing');
     questionStartRef.current = Date.now();
   }, []);
-
-  // Build choices whenever question changes
-  useEffect(() => {
-    if (mode !== 'playing' || !questions[qIndex]) return;
-    const current = questions[qIndex];
-    const pool = direction === 'de→en'
-      ? germanWords.map((w) => w.en)
-      : germanWords.map((w) => w.de);
-    setChoices(buildChoices(direction === 'de→en' ? current.en : current.de, pool));
-    setSelected(null);
-    questionStartRef.current = Date.now();
-  }, [qIndex, mode, questions, direction]);
 
   const handleAnswer = useCallback((choice: string) => {
     if (selected !== null) return;
@@ -123,7 +117,12 @@ export default function QuizWindow() {
         setHighScores(getQuizHighScores());
         setMode('result');
       } else {
-        setQIndex((i) => i + 1);
+        const nextIndex = qIndex + 1;
+        const nextQuestion = questions[nextIndex];
+        setQIndex(nextIndex);
+        setChoices(buildChoicesFor(nextQuestion, direction));
+        setSelected(null);
+        questionStartRef.current = Date.now();
       }
     }, 900);
   }, [selected, questions, qIndex, direction, streak, bestStreak, correct, score]);
@@ -141,8 +140,8 @@ export default function QuizWindow() {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center gap-4 py-4">
             <div className="text-center mb-2">
               <div className="text-3xl mb-1">🇩🇪</div>
-              <div className="font-bold text-[14px] text-[#0a246a]">Deutsch Lernspiel</div>
-              <div className="text-[11px] text-[#555] mt-1">
+              <div className="font-bold text-[15px] text-[#0a246a]">Deutsch Lernspiel</div>
+              <div className="text-[13px] text-[#555] mt-1">
                 {germanWords.length} words · {[...new Set(germanWords.map((w) => w.category))].length} categories
               </div>
             </div>
@@ -155,16 +154,16 @@ export default function QuizWindow() {
                 const hs = highScores[dir];
                 return (
                   <motion.button key={dir}
-                    className="w-full text-left px-4 py-3 border border-[#b8b5a8] text-[11px] cursor-pointer"
+                    className="w-full text-left px-4 py-3 border border-[#b8b5a8] text-[13px] cursor-pointer"
                     style={{ background: 'linear-gradient(180deg,#ece9d8 0%,#d4d0c8 100%)' }}
                     whileHover={{ filter: 'brightness(1.06)' }}
                     whileTap={{ scale: 0.97 }}
                     onClick={() => startQuiz(dir)}
                   >
-                    <div className="font-bold text-[12px]">{label}</div>
-                    <div className="text-[#666] text-[10px]">{sub}</div>
+                    <div className="font-bold text-[13px]">{label}</div>
+                    <div className="text-[#666] text-[12px]">{sub}</div>
                     {hs && (
-                      <div className="flex gap-3 mt-1 text-[9px] text-[#0a246a]">
+                      <div className="flex gap-3 mt-1 text-[12px] text-[#0a246a]">
                         <span>🏆 Best: <b>{hs.score} pts</b></span>
                         <span>✅ {hs.correct}/{hs.total}</span>
                         <span>🔥 ×{hs.streak}</span>
@@ -177,10 +176,10 @@ export default function QuizWindow() {
 
             {/* Badge guide */}
             <div className="mt-2 w-full max-w-[280px] border border-[#b8b5a8] p-3" style={{ background: '#dde4f0' }}>
-              <div className="text-[10px] font-bold text-[#0a246a] mb-2">🏅 Achievement Badges</div>
+              <div className="text-[12px] font-bold text-[#0a246a] mb-2">🏅 Achievement Badges</div>
               <div className="flex flex-col gap-1.5">
                 {BADGES.map((b) => (
-                  <div key={b.label} className="flex items-center gap-2 text-[10px]">
+                  <div key={b.label} className="flex items-center gap-2 text-[12px]">
                     <span className="text-base">{b.icon}</span>
                     <span className="font-bold w-[120px]">{b.label}</span>
                     <span className="text-[#555]">— {b.threshold}+ correct</span>
@@ -200,11 +199,11 @@ export default function QuizWindow() {
                 <div className="h-full transition-all duration-300"
                   style={{ width: `${(qIndex / questions.length) * 100}%`, background: '#316ac5' }} />
               </div>
-              <span className="text-[10px] text-[#555] w-14 text-right">{qIndex + 1} / {questions.length}</span>
+              <span className="text-[12px] text-[#555] w-14 text-right">{qIndex + 1} / {questions.length}</span>
             </div>
 
             {/* Stats row */}
-            <div className="flex gap-2 text-[10px] flex-wrap">
+            <div className="flex gap-2 text-[12px] flex-wrap">
               <span className="px-2 py-0.5 border border-[#b8b5a8]" style={{ background: '#ece9d8' }}>✅ {correct}</span>
               {wrongAnswers.length > 0 && (
                 <span className="px-2 py-0.5 border border-red-200 text-red-700" style={{ background: '#fff0f0' }}>
@@ -222,12 +221,12 @@ export default function QuizWindow() {
             </div>
 
             {/* Category + question */}
-            <div className="text-[10px] text-[#777]">
+            <div className="text-[12px] text-[#777]">
               Category: <span className="font-bold text-[#0a246a]">{current.category}</span>
             </div>
             <div className="p-4 border-2 border-[#316ac5] text-center"
               style={{ background: 'linear-gradient(180deg,#dde9ff 0%,#c8d8f5 100%)' }}>
-              <div className="text-[10px] text-[#555] mb-1">
+              <div className="text-[12px] text-[#555] mb-1">
                 {direction === 'de→en' ? 'What does this German word mean?' : 'What is this in German?'}
               </div>
               <div className="text-[22px] font-bold text-[#0a246a]">
@@ -248,7 +247,7 @@ export default function QuizWindow() {
                 }
                 return (
                   <motion.button key={ch}
-                    className="p-2.5 text-[11px] border-2 cursor-pointer text-left"
+                    className="p-2.5 text-[13px] border-2 cursor-pointer text-left"
                     style={{ background: bg, borderColor: border }}
                     whileHover={selected === null ? { filter: 'brightness(1.07)' } : {}}
                     whileTap={selected === null ? { scale: 0.97 } : {}}
@@ -272,14 +271,14 @@ export default function QuizWindow() {
             <div className="text-3xl">
               {finalCorrect >= questions.length * 0.8 ? '🎉' : finalCorrect >= questions.length * 0.5 ? '👍' : '📖'}
             </div>
-            <div className="font-bold text-[14px] text-[#0a246a] text-center">Quiz Complete!</div>
+            <div className="font-bold text-[15px] text-[#0a246a] text-center">Quiz Complete!</div>
 
             {/* Result tabs */}
             <div className="w-full max-w-[300px]">
               <div className="flex gap-0.5 border-b border-[#b8b5a8] mb-2">
                 {(['summary', 'mistakes'] as const).map((t) => (
                   <button key={t} onClick={() => setReviewTab(t)}
-                    className={`px-3 py-1 text-[10px] capitalize border-t border-x cursor-pointer ${
+                    className={`px-3 py-1 text-[12px] capitalize border-t border-x cursor-pointer ${
                       reviewTab === t ? 'bg-[#ece9d8] border-[#b8b5a8] font-bold -mb-px z-10 relative' : 'bg-[#d4d0c8] border-[#b8b5a8] text-[#444]'
                     }`}
                   >
@@ -293,13 +292,13 @@ export default function QuizWindow() {
                   <motion.div key="summary" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                     {/* Score breakdown */}
                     <div className="w-full border border-[#b8b5a8] p-3" style={{ background: '#ece9d8' }}>
-                      <div className="flex justify-between text-[11px] mb-1">
+                      <div className="flex justify-between text-[13px] mb-1">
                         <span>Correct answers</span><span className="font-bold">{finalCorrect} / {questions.length}</span>
                       </div>
-                      <div className="flex justify-between text-[11px] mb-1">
+                      <div className="flex justify-between text-[13px] mb-1">
                         <span>Best streak</span><span className="font-bold">🔥 ×{bestStreak}</span>
                       </div>
-                      <div className="flex justify-between text-[11px] mb-2">
+                      <div className="flex justify-between text-[13px] mb-2">
                         <span>Final score</span><span className="font-bold text-[#0a246a]">⭐ {score}</span>
                       </div>
                       <div className="h-2 bg-[#d4d0c8] border border-[#9e9b91] overflow-hidden">
@@ -317,12 +316,12 @@ export default function QuizWindow() {
                       return isNewBest ? (
                         <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}
                           transition={{ type: 'spring', stiffness: 400, delay: 0.2 }}
-                          className="mt-2 text-center text-[10px] font-bold text-yellow-700 border border-yellow-400 py-1"
+                          className="mt-2 text-center text-[12px] font-bold text-yellow-700 border border-yellow-400 py-1"
                           style={{ background: '#fffde7' }}>
                           🌟 New Personal Best!
                         </motion.div>
                       ) : (
-                        <div className="mt-2 text-center text-[10px] text-[#555]">
+                        <div className="mt-2 text-center text-[12px] text-[#555]">
                           Personal best: {hs?.score} pts ({hs?.correct}/{hs?.total})
                         </div>
                       );
@@ -333,18 +332,18 @@ export default function QuizWindow() {
                 {reviewTab === 'mistakes' && (
                   <motion.div key="mistakes" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                     {wrongAnswers.length === 0 ? (
-                      <div className="text-center py-4 text-[11px] text-green-700 font-bold">
+                      <div className="text-center py-4 text-[13px] text-green-700 font-bold">
                         🎉 Perfect score — no mistakes!
                       </div>
                     ) : (
                       <div className="flex flex-col gap-1.5 max-h-[180px] overflow-y-auto">
                         {wrongAnswers.map((wa, i) => (
-                          <div key={i} className="border border-[#e0ddd5] p-2 text-[10px]"
+                          <div key={i} className="border border-[#e0ddd5] p-2 text-[12px]"
                             style={{ background: '#fff8f8' }}>
                             <div className="font-bold text-[#0a246a]">{wa.question}</div>
                             <div className="text-red-600">✗ You said: <em>{wa.yourAnswer}</em></div>
                             <div className="text-green-700">✓ Correct: <strong>{wa.correctAnswer}</strong></div>
-                            <div className="text-[9px] text-[#999] mt-0.5">{wa.category}</div>
+                            <div className="text-[12px] text-[#999] mt-0.5">{wa.category}</div>
                           </div>
                         ))}
                       </div>
@@ -363,21 +362,21 @@ export default function QuizWindow() {
                   className="border-2 border-yellow-400 px-5 py-3 text-center"
                   style={{ background: 'linear-gradient(135deg,#fffde7 0%,#fff59d 100%)' }}>
                   <div className="text-3xl mb-1">{b.icon}</div>
-                  <div className="font-bold text-[13px] text-[#795548]">Badge Unlocked!</div>
-                  <div className="font-bold text-[12px] text-[#0a246a]">{b.label}</div>
-                  <div className="text-[10px] text-[#555]">{b.desc}</div>
+                  <div className="font-bold text-[14px] text-[#795548]">Badge Unlocked!</div>
+                  <div className="font-bold text-[13px] text-[#0a246a]">{b.label}</div>
+                  <div className="text-[12px] text-[#555]">{b.desc}</div>
                 </motion.div>
               );
             })()}
 
             <div className="flex gap-2 mt-2">
-              <motion.button className="px-5 py-1.5 text-[11px] border border-[#888] font-bold cursor-pointer"
+              <motion.button className="px-5 py-1.5 text-[13px] border border-[#888] font-bold cursor-pointer"
                 style={{ background: 'linear-gradient(180deg,#ece9d8 0%,#d4d0c8 100%)' }}
                 whileHover={{ filter: 'brightness(1.07)' }} whileTap={{ scale: 0.95 }}
                 onClick={() => startQuiz(direction)}>
                 🔄 Play Again
               </motion.button>
-              <motion.button className="px-5 py-1.5 text-[11px] border border-[#888] cursor-pointer"
+              <motion.button className="px-5 py-1.5 text-[13px] border border-[#888] cursor-pointer"
                 style={{ background: 'linear-gradient(180deg,#ece9d8 0%,#d4d0c8 100%)' }}
                 whileHover={{ filter: 'brightness(1.07)' }} whileTap={{ scale: 0.95 }}
                 onClick={() => setMode('menu')}>

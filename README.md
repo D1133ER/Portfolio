@@ -1,52 +1,61 @@
 # Nischal Portfolio
 
-An interactive Windows XP-style portfolio built with Next.js, React, TypeScript, Tailwind CSS v4, and Framer Motion.
+An interactive Windows XP–style portfolio for **Nischal Bhandari**, built with Next.js 16, React 19, TypeScript, Tailwind CSS v4, and Framer Motion.
 
-The site recreates an old-school desktop flow with a boot screen, login screen, draggable windows, system sounds, themed wallpapers, and multiple mini-apps that present portfolio content in a playful but still usable way.
+Visitors go through an XP-style boot and login flow, then land on a desktop with draggable windows, themes, wallpapers, sounds, a taskbar with Start menu and system tray, a PWA manifest, and 23 mini-apps that present portfolio content.
 
 Live site: [nischalbhandari9825.com.np](https://nischalbhandari9825.com.np)
 
-## Highlights
+## Features
 
-- Windows XP-inspired boot, login, and desktop flow
-- Draggable, focusable, minimizable, and maximizable desktop windows
-- Portfolio content split into native-feeling apps instead of a standard scroll page
-- Built-in mini experiences including command prompt, German quiz, radar chart, timeline, snippets, Minesweeper, notepad, and task manager
-- Wallpaper picker with persistent selection
-- Session-based restoration of desktop window state
-- Web Audio API sound effects with taskbar mute control
-- Responsive behavior that switches open windows to maximized mode on smaller screens
-- Contact form API with server-side validation and basic rate limiting
-- Security headers configured in Next.js
+- **XP desktop flow** — boot screen, login screen, desktop, taskbar, Start menu, context menus, system tray weather and clock
+- **23 interactive windows** — see the full list below
+- **Window manager** — open, close, focus, drag, resize, minimize, maximize, restore, session restoration, Alt+Tab / Ctrl+Tab switcher, Recycle Bin / undo close
+- **Theming** — 5 XP colour schemes (Luna, Royale, Silver, Zune, Olive Green) and 6 wallpapers (Bliss, Luna, Azul, Autumn, Matrix, GuruCOOL)
+- **PWA** — web app manifest, generated icons via `/api/icon`, service worker with network-first navigations and cache-first hashed assets
+- **Contact form** — validated `POST /api/contact` powered by Resend, with three in-memory rate-limit layers and fail-loud configuration checks
+- **Generated media** — dynamic Open Graph image (`/api/og`) and app icons (`/api/icon`), weather proxy (`/api/weather`), downloadable CV PDF, local avatar
+- **Desktop extras** — onboarding tips, screensaver, Konami code easter egg, sound effects with mute toggle, mobile nav / FAB
+- **Accessibility & polish** — larger readable font scale, keyboard shortcuts, focus-visible rings, reduced-motion support, touch-friendly targets
+- **Quality gates** — ESLint, TypeScript strict typecheck, production build, and Playwright smoke tests in GitHub Actions
 
-## Included Windows
+## Included Windows (23)
 
-- System Properties / About
-- Experience
-- Skills
-- Education
-- Projects
-- Contact
-- Command Prompt
-- German Quiz
-- Skill Radar
-- Career Timeline
-- Credentials
-- Services and Rates
-- Code Snippets
-- Keyboard Shortcuts
-- Minesweeper
-- Notepad
-- Task Manager
+| Window | What it shows |
+| --- | --- |
+| System Properties / About | Profile overview, avatar, quick facts, CV download |
+| My Experience | Work history with role details |
+| My Skills | Technical and soft skills |
+| Education | Academic records |
+| My Projects | Project cards with tech stack and links |
+| New Message (Contact) | Contact form plus GitHub / LinkedIn links |
+| Command Prompt | Interactive terminal with portfolio commands and easter eggs |
+| German Quiz | Vocabulary quiz with high scores and badges |
+| Skill Radar | SVG radar charts for technical and domain skills |
+| Career Timeline | Career and technology evolution timeline |
+| Credentials Wall | Certifications with flip cards and category filters |
+| Services & Rates | Freelance service rates and contact info |
+| Code Snippets | Syntax-styled code samples |
+| Keyboard Shortcuts | Live reference of implemented shortcuts |
+| Minesweeper | Playable minesweeper with best times |
+| Notepad | Editable notes with menus, find, and download |
+| Task Manager | Fake processes and live performance graphs |
+| Paint | Canvas drawing app |
+| Calculator | Keyboard-accessible calculator |
+| Control Panel | Themes, wallpapers, sound settings, program list |
+| My Computer | Desktop-style file and app browser |
+| Internet Explorer | Simulated browser with portfolio pages |
+| Windows Media Player | Simulated music player |
 
 ## Tech Stack
 
-- Next.js 16 App Router
+- Next.js 16.1.7 (App Router, Turbopack production builds)
 - React 19
-- TypeScript 5
+- TypeScript 5 (strict)
 - Tailwind CSS v4
-- Framer Motion
-- Web Audio API
+- Framer Motion 12
+- Web Audio API for generated sounds
+- Playwright for end-to-end smoke tests
 
 ## Getting Started
 
@@ -55,51 +64,57 @@ Live site: [nischalbhandari9825.com.np](https://nischalbhandari9825.com.np)
 - Node.js 20 or newer recommended
 - npm
 
-### Install
+### Install and run
 
 ```bash
 npm install
-```
-
-### Run in Development
-
-```bash
 npm run dev
 ```
 
-The development server binds to `0.0.0.0`. Open `http://localhost:3000` in your browser.
+The dev server binds to `0.0.0.0`. Open `http://localhost:3000`.
 
-## Available Scripts
+### Scripts
 
 ```bash
-npm run dev
-npm run build
-npm run start
-npm run lint
+npm run dev       # start development server (webpack)
+npm run build     # production build
+npm run start     # run production server
+npm run lint      # ESLint (clean)
+npm run test:e2e  # Playwright smoke tests
 ```
 
-- `npm run dev`: start the local development server
-- `npm run build`: create the production build
-- `npm run start`: run the production server
-- `npm run lint`: run ESLint
+`npm run test:e2e` starts the dev server automatically if one is not running. In CI it expects a prior `npm run build` and runs `npm run start`.
 
-## Interaction Guide
+## Environment Variables
 
-- Click the login card to enter the desktop
-- Open apps from desktop icons, the Start menu, the taskbar, or the desktop context menu
-- Right-click the desktop to open the XP-style context menu
-- Use `Personalize...` from the desktop context menu to change the wallpaper
-- Use the taskbar speaker button to mute or unmute generated system sounds
+The site builds and runs without environment variables, with one important exception: **the contact form requires `RESEND_API_KEY`** and returns `503` with a direct-email fallback message when it is missing.
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `RESEND_API_KEY` | For contact form | Resend API key used by `POST /api/contact` |
+| `CONTACT_TO_EMAIL` | No | Destination inbox; defaults to `nischalbhandari11@gmail.com` |
+| `RESEND_FROM_DOMAIN` | No | Sender domain for Resend; defaults to `onboarding@resend.dev` |
+
+Create `.env.local` (or `.env`) locally:
+
+```bash
+RESEND_API_KEY=re_xxxxxxxxx
+CONTACT_TO_EMAIL=you@example.com
+RESEND_FROM_DOMAIN=your-verified-domain.com
+```
+
+`.env*` files are gitignored.
 
 ## Keyboard Shortcuts
 
-These shortcuts are implemented in the app today:
+These shortcuts are implemented and also listed in the Keyboard Shortcuts window:
 
 | Shortcut | Action |
 | --- | --- |
-| `Alt + Tab` | Cycle through open windows |
-| `Alt + F4` | Close the topmost active window |
-| `Ctrl + D` | Minimize all open windows |
+| `Alt + Tab` / `Ctrl + Tab` | Switch between open windows |
+| `Alt + F4` | Close the active window |
+| `Ctrl + D` | Show desktop (minimize all) |
+| `Ctrl + Esc` | Open / close the Start menu |
 | `Ctrl + Alt + Delete` | Open Task Manager |
 | `Ctrl + Alt + A` | Open About / System Properties |
 | `Ctrl + Alt + E` | Open Experience |
@@ -111,119 +126,130 @@ These shortcuts are implemented in the app today:
 | `Ctrl + Alt + R` | Open Skill Radar |
 | `Ctrl + Alt + L` | Open Career Timeline |
 | `Ctrl + Alt + G` | Open Credentials |
-| `Ctrl + Alt + W` | Open Services and Rates |
+| `Ctrl + Alt + W` | Open Services & Rates |
 | `Ctrl + Alt + I` | Open Code Snippets |
 | `Ctrl + Alt + K` | Open Keyboard Shortcuts |
 
-## How the Experience Works
+Terminal-specific: `Tab` autocompletes, `↑` / `↓` navigate history, `Enter` runs a command, `Ctrl + C` cancels input, `Ctrl + L` clears the screen, and `Esc` exits the Matrix effect. The Konami code (`↑↑↓↓←→←→ba`) triggers a hidden easter egg.
 
-- First-time visitors land on a boot sequence before the login screen
-- Returning visitors skip the boot screen for the current browser session
-- Opening, moving, resizing, minimizing, and restoring windows is managed through a shared window context
-- Open window state is saved in `sessionStorage`
-- Wallpaper choice is saved in `localStorage`
-- Startup, click, open/close, logoff, and shutdown sounds are generated with the Web Audio API
+## API Routes
 
-## Persistence Model
+| Route | Method | Notes |
+| --- | --- | --- |
+| `/api/contact` | `POST` | Validates input, rate-limits (global, per-IP, per-email), sends via Resend. Returns `503` when `RESEND_API_KEY` is not configured; never logs message PII |
+| `/api/weather` | `GET` | Open-Meteo proxy for Pokhara, Nepal; revalidates every 30 minutes; returns `503` fallback payload on failure |
+| `/api/og` | `GET` | Dynamic 1200×630 Open Graph image via `next/og`; long-lived cache |
+| `/api/icon` | `GET` | Dynamic PNG icon with safe `?size=` parsing (default 192, clamped 16–1024) and cache headers |
 
-- `sessionStorage` stores whether the visitor has already seen the boot screen during the current browser session
-- `sessionStorage` also stores open window state, positions, sizes, minimization, and z-index ordering
-- `localStorage` stores the selected wallpaper under `nischal-wallpaper`
-- The in-memory contact rate limiter is not persistent and resets when the server restarts
+### Contact form notes
 
-## Content and Customization
+- Validation happens before rate-limit tokens are consumed.
+- Limits per warm server instance: 30 requests / 5 min global, 3 / 60 min per IP, 2 / 24 h per normalised sender email.
+- State is in-memory and resets per instance. For multi-instance deployments, replace it with a shared store such as Redis / Vercel KV.
 
-Most portfolio content and configuration live in a small number of files:
+## Persistence
 
-- `src/data/portfolio.ts`: jobs, skills, projects, certifications, quiz data, timeline data, quotes, and code snippets
-- `src/app/layout.tsx`: site metadata, Open Graph metadata, Twitter metadata, and JSON-LD
-- `src/components/Desktop.tsx`: wallpaper definitions, desktop context menu, auto-open behavior, and window mounting
-- `src/context/WindowContext.tsx`: window lifecycle, z-index handling, persistence, and mobile maximization behavior
-- `src/components/windows/ContactWindow.tsx`: contact form UI and external profile links
-- `src/app/api/contact/route.ts`: request validation and rate limiting for contact submissions
-- `public/wallpapers`: custom wallpaper assets
+All storage keys live in `src/utils/storage.ts`:
 
-## Contact API Notes
+- `localStorage`: wallpaper, mute preference, XP theme, quiz high scores, Minesweeper best times, onboarding completion
+- `sessionStorage`: open window state/positions, whether the boot screen was already seen in this tab
 
-The contact form endpoint is intentionally lightweight right now.
-
-- `POST /api/contact` validates `name`, `email`, and `message`
-- Requests are rate limited in memory to 5 submissions per minute per IP
-- The limiter resets when the server restarts
-- The endpoint currently returns success but does not send email or store messages
-
-If you want production-ready contact delivery, replace the placeholder logic in `src/app/api/contact/route.ts` with a mail or persistence provider such as Resend, SendGrid, Postmark, or a database-backed queue.
-
-## Environment Variables
-
-No environment variables are required for the project in its current state.
-
-If you connect the contact form to a real mail service or backend, add the provider-specific variables before deploying.
-
-## Security
-
-The app sets several security-oriented headers in `next.config.ts`, including:
-
-- `Content-Security-Policy`
-- `Strict-Transport-Security`
-- `X-Content-Type-Options`
-- `X-Frame-Options`
-- `Referrer-Policy`
-- `Permissions-Policy`
-
-## Browser Support
-
-The portfolio is built for modern browsers with support for:
-
-- React and Next.js client-side rendering
-- `sessionStorage` and `localStorage`
-- `AudioContext` for system sounds
-- CSS transforms and animations used by the desktop UI
-
-The best experience is on desktop or laptop screens. On narrow screens, open windows automatically switch to maximized mode.
+Window state is hydrated after mount to avoid SSR mismatches. Theme and mute preferences use `useSyncExternalStore` stores.
 
 ## Project Structure
 
 ```text
 src/
-	app/
-		api/contact/route.ts
-		layout.tsx
-		page.tsx
-	components/
-		windows/
-	context/
-		WindowContext.tsx
-	data/
-		portfolio.ts
-	utils/
-		sounds.ts
+  app/
+    api/
+      contact/route.ts    # POST contact form (Resend)
+      icon/route.tsx      # generated PNG icons
+      og/route.tsx        # generated OG image
+      weather/route.ts    # Open-Meteo proxy
+    layout.tsx            # metadata, JSON-LD, viewport, PWA registrar
+    page.tsx              # boot -> login -> desktop phases
+    globals.css           # Tailwind v4 + XP theme tokens
+    manifest.ts           # PWA manifest
+    robots.ts / sitemap.ts
+  components/
+    Desktop.tsx           # wallpapers, context menu, window mounting, Konami
+    Taskbar.tsx           # Start menu, taskbar buttons, tray, clock, weather
+    XPWindow.tsx          # shared window chrome + resize/menu logic
+    windows/              # 23 window implementations
+    ...
+  context/
+    WindowContext.tsx     # window manager + persistence
+    ThemeContext.tsx      # 5 XP themes
+  data/portfolio.ts       # single source of truth for profile, links, education, jobs, skills, projects, certifications, quiz words, snippets, quotes
+  utils/
+    sounds.ts             # Web Audio effects + mute store
+    storage.ts            # typed storage helpers + key registry
 public/
-	wallpapers/
+  avatar.jpg
+  nischal-bhandari-cv.pdf
+  icon.svg
+  sw.js                   # network-first navigations, cache-first hashed assets
+  wallpapers/gurucool-logic-imagination.webp
+tests/e2e/smoke.spec.ts   # Playwright smoke tests
+.github/workflows/ci.yml  # lint, typecheck, build, smoke tests
 ```
+
+## Editing Content
+
+Most content changes happen in `src/data/portfolio.ts`:
+
+- `profile` — name, role, location, email, site URL, GitHub/LinkedIn URLs, CV path, availability
+- `educationData`, `jobData`, `technicalSkills`, `softSkills`, `languages`
+- `projects`, `certifications`, `techEvolution`, `germanWords`, `codeSnippets`, `devQuotes`
+
+Profile, contact links, terminal identity/commands, education, contact API defaults, metadata, manifest, sitemap, and robots all read from `profile` / `educationData`, so there is one place to update them.
+
+## Security
+
+Security headers are configured in `next.config.ts`:
+
+- `Content-Security-Policy` (strict `connect-src 'self'`, `frame-ancestors 'none'`)
+- `Strict-Transport-Security`
+- `X-Content-Type-Options`
+- `X-Frame-Options`
+- `Referrer-Policy`
+- `Permissions-Policy`
+- `poweredByHeader: false` and compression enabled
+
+## Testing & CI
+
+`.github/workflows/ci.yml` runs on pushes to `main` and pull requests:
+
+1. `npm ci`
+2. `npm run lint` (0 problems expected)
+3. `npx tsc --noEmit`
+4. `npm run build`
+5. Install Playwright Chromium
+6. `npm run test:e2e` — login flow, keyboard shortcuts, Start menu shortcut, contact validation, icon route headers/size handling, malformed contact rejection, and missing-email-config `503` check
 
 ## Deployment
 
-This project is suitable for deployment on Vercel or any Node.js host that supports Next.js.
-
-Production commands:
+Suitable for Vercel or any Node.js host that runs Next.js.
 
 ```bash
 npm run build
 npm run start
 ```
 
-Deployment notes for the current implementation:
+Notes:
 
-- The contact rate limiter reads the client IP from `x-forwarded-for`, so keep that header intact if you deploy behind a proxy or CDN
-- The current limiter is process-local; if you deploy multiple instances, replace it with a shared store such as Redis
-- The app sets HSTS, so production should be served over HTTPS
+- Serve over HTTPS in production (HSTS enabled).
+- Ensure `RESEND_API_KEY` is set in the deployment environment if the contact form should send email.
+- Weather calls are proxied through `/api/weather` to keep CSP `connect-src 'self'`.
+- Rate limiting is in-memory per instance; use a shared store for multi-instance production setups.
 
 ## Known Limitations
 
-- The contact form is a validated demo endpoint, not a complete messaging pipeline
-- Rate limiting is in-memory only and is not shared across instances
-- Some of the XP-style experience depends on browser APIs such as `sessionStorage`, `localStorage`, and `AudioContext`
+- Contact rate limiting is process-local and resets on cold starts / restarts.
+- Contact delivery depends on Resend; without `RESEND_API_KEY` the API intentionally fails with `503` rather than pretending success.
+- Weather depends on the external Open-Meteo API; a `503` fallback payload is returned if it is unreachable.
+- The service worker provides offline fallback for the shell and cached assets, but the app is primarily designed for online use.
+- Some retro UI interactions are intentionally mouse/touch-oriented; keyboard support covers the documented shortcuts and form controls.
 
 ## Author
 
@@ -231,3 +257,4 @@ Nischal Bhandari
 
 - GitHub: [Nischal00](https://github.com/Nischal00)
 - LinkedIn: [nischal-bhandari-708b712a3](https://www.linkedin.com/in/nischal-bhandari-708b712a3/)
+- Site: [nischalbhandari9825.com.np](https://nischalbhandari9825.com.np)

@@ -1,12 +1,23 @@
 import { ImageResponse } from 'next/og';
 
 export const runtime = 'nodejs';
+export const revalidate = 86400;
+
+const DEFAULT_SIZE = 192;
+const MIN_SIZE = 16;
+const MAX_SIZE = 1024;
+
+function parseSize(raw: string | null): number {
+  const parsed = Number.parseInt(raw ?? '', 10);
+  if (!Number.isFinite(parsed)) return DEFAULT_SIZE;
+  return Math.min(Math.max(parsed, MIN_SIZE), MAX_SIZE);
+}
 
 export async function GET(request: Request) {
   const url  = new URL(request.url);
-  const size = Math.min(Math.max(parseInt(url.searchParams.get('size') ?? '192', 10), 16), 1024);
+  const size = parseSize(url.searchParams.get('size'));
 
-  return new ImageResponse(
+  const response = new ImageResponse(
     (
       <div style={{
         width: '100%', height: '100%',
@@ -37,4 +48,11 @@ export async function GET(request: Request) {
     ),
     { width: size, height: size },
   );
+
+  response.headers.set(
+    'Cache-Control',
+    'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800',
+  );
+
+  return response;
 }

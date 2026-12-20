@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import XPWindow from '../XPWindow';
-import { technicalSkills, softSkills, languages } from '@/data/portfolio';
+import { softSkills, languages } from '@/data/portfolio';
 
 // All skills to display on radar
 const RADAR_GROUPS = {
@@ -50,12 +50,6 @@ function RadarChart({ skills, color }: { skills: { name: string; level: number }
   // Skill polygon
   const poly = skills.map((s, i) => {
     const [x, y] = polarToXY(angles[i], (s.level / 100) * R);
-    return `${x},${y}`;
-  }).join(' ');
-
-  // Full outer for gridlines
-  const outerPoly = angles.map((a) => {
-    const [x, y] = polarToXY(a, R);
     return `${x},${y}`;
   }).join(' ');
 
@@ -109,7 +103,7 @@ function RadarChart({ skills, color }: { skills: { name: string; level: number }
         const anchor = x < CX - 5 ? 'end' : x > CX + 5 ? 'start' : 'middle';
         return (
           <text key={i} x={x} y={y + 4}
-            textAnchor={anchor} fontSize="9" fill="#333" fontFamily="Tahoma, sans-serif">
+            textAnchor={anchor} fontSize="12" fill="#333" fontFamily="Tahoma, sans-serif">
             {s.name}
           </text>
         );
@@ -148,7 +142,7 @@ export default function RadarWindow() {
         <div className="flex gap-0.5 mb-3 border-b border-[#b8b5a8]">
           {(Object.keys(RADAR_GROUPS) as GroupKey[]).map((g) => (
             <button key={g} onClick={() => setActiveGroup(g)}
-              className={`px-4 py-1 text-[11px] border-t border-x cursor-pointer transition-colors ${
+              className={`px-4 py-1 text-[13px] border-t border-x cursor-pointer transition-colors ${
                 activeGroup === g
                   ? 'bg-[#ece9d8] border-[#b8b5a8] font-bold -mb-px z-10 relative'
                   : 'bg-[#d4d0c8] border-[#b8b5a8] text-[#444] hover:bg-[#dddad3]'
@@ -170,13 +164,13 @@ export default function RadarWindow() {
 
             {/* Summary cards */}
             <div className="border border-[#b8b5a8] p-2.5" style={{ background: '#dde4f0' }}>
-              <div className="text-[10px] font-bold text-[#0a246a] mb-2">📈 Statistics</div>
+              <div className="text-[12px] font-bold text-[#0a246a] mb-2">📈 Statistics</div>
               {[
                 { label: 'Average',  val: `${avg}%`,         icon: '📊' },
                 { label: 'Peak',     val: `${peak.name}`,    icon: '🏆' },
                 { label: 'Growing',  val: `${lowest.name}`,  icon: '🌱' },
               ].map(({ label, val, icon }) => (
-                <div key={label} className="flex justify-between text-[10px] mb-1.5">
+                <div key={label} className="flex justify-between text-[12px] mb-1.5">
                   <span>{icon} {label}</span>
                   <span className="font-bold text-[#0a246a] max-w-[80px] text-right truncate">{val}</span>
                 </div>
@@ -185,10 +179,10 @@ export default function RadarWindow() {
 
             {/* Skill list with bars */}
             <div className="border border-[#b8b5a8] p-2.5 flex flex-col gap-1.5" style={{ background: '#ece9d8' }}>
-              <div className="text-[10px] font-bold text-[#0a246a] mb-1">Skill Breakdown</div>
+              <div className="text-[12px] font-bold text-[#0a246a] mb-1">Skill Breakdown</div>
               {[...skills].sort((a, b) => b.level - a.level).map((s) => (
                 <div key={s.name}>
-                  <div className="flex justify-between text-[9px] mb-0.5">
+                  <div className="flex justify-between text-[12px] mb-0.5">
                     <span className="truncate">{s.name}</span>
                     <span className="font-bold ml-1">{s.level}%</span>
                   </div>
@@ -207,11 +201,11 @@ export default function RadarWindow() {
 
             {/* Language proficiency (bonus) */}
             <div className="border border-[#b8b5a8] p-2.5" style={{ background: '#ece9d8' }}>
-              <div className="text-[10px] font-bold text-[#0a246a] mb-1.5">🌍 Languages</div>
+              <div className="text-[12px] font-bold text-[#0a246a] mb-1.5">🌍 Languages</div>
               {languages.map((l) => (
-                <div key={l.name} className="flex justify-between text-[9px] mb-1">
+                <div key={l.name} className="flex justify-between text-[12px] mb-1">
                   <span>{l.name}</span>
-                  <span className="px-1.5 py-0.5 text-[8px] font-bold text-white"
+                  <span className="px-1.5 py-0.5 text-[12px] font-bold text-white"
                     style={{ background: l.level === 'Fluent' ? '#1244a8' : '#2e7d32' }}>
                     {l.level}
                   </span>
@@ -223,10 +217,10 @@ export default function RadarWindow() {
 
         {/* Soft skills pills */}
         <div className="mt-3 border border-[#b8b5a8] p-2.5" style={{ background: '#ece9d8' }}>
-          <div className="text-[10px] font-bold text-[#0a246a] mb-2">🤝 Soft Skills</div>
+          <div className="text-[12px] font-bold text-[#0a246a] mb-2">🤝 Soft Skills</div>
           <div className="flex flex-wrap gap-1.5">
             {softSkills.map((s) => (
-              <span key={s} className="px-2 py-0.5 text-[9px] border border-[#b8b5a8]"
+              <span key={s} className="px-2 py-0.5 text-[12px] border border-[#b8b5a8]"
                 style={{ background: '#d4d0c8' }}>
                 {s}
               </span>

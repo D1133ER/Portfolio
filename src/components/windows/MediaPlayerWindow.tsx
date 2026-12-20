@@ -144,12 +144,12 @@ export default function MediaPlayerWindow() {
 
           {/* Track info */}
           <div className="px-3 py-2 flex-1 min-h-0 overflow-y-auto">
-            <div className="text-[12px] font-bold truncate" style={{ color: accent }}>{track.title}</div>
-            <div className="text-[10px] text-[#aaa] truncate">{track.artist}</div>
-            <div className="text-[9px] text-[#666] mt-0.5">{track.album} · {track.year}</div>
+            <div className="text-[13px] font-bold truncate" style={{ color: accent }}>{track.title}</div>
+            <div className="text-[12px] text-[#aaa] truncate">{track.artist}</div>
+            <div className="text-[12px] text-[#666] mt-0.5">{track.album} · {track.year}</div>
 
             <button onClick={() => setInfoOpen((p) => !p)}
-              className="text-[9px] text-[#555] hover:text-[#aaa] mt-1 flex items-center gap-0.5">
+              className="text-[12px] text-[#555] hover:text-[#aaa] mt-1 flex items-center gap-0.5">
               {infoOpen ? '▲ Hide info' : '▼ Track info'}
             </button>
 
@@ -157,7 +157,7 @@ export default function MediaPlayerWindow() {
               {infoOpen && (
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                  <p className="text-[9px] text-[#888] mt-1 leading-relaxed">{track.desc}</p>
+                  <p className="text-[12px] text-[#888] mt-1 leading-relaxed">{track.desc}</p>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -174,7 +174,7 @@ export default function MediaPlayerWindow() {
               <motion.div className="h-full rounded-full" style={{ background: accent, width: `${progress}%` }}
                 transition={{ duration: 0.5 }} />
             </div>
-            <div className="flex justify-between text-[9px] text-[#666] mt-0.5">
+            <div className="flex justify-between text-[12px] text-[#666] mt-0.5">
               <span>{fmtTime(elapsed)}</span>
               <span>{track.duration}</span>
             </div>
@@ -206,16 +206,16 @@ export default function MediaPlayerWindow() {
               onChange={(e) => { setVolume(+e.target.value); setMuted(false); }}
               className="flex-1 h-1 accent-current"
               style={{ accentColor: accent }} />
-            <button onClick={() => setShuffle((p) => !p)} className="text-[10px] px-1"
+            <button onClick={() => setShuffle((p) => !p)} className="text-[12px] px-1"
               style={{ color: shuffle ? accent : '#555' }} title="Shuffle">🔀</button>
-            <button onClick={() => setRepeat((p) => !p)} className="text-[10px] px-1"
+            <button onClick={() => setRepeat((p) => !p)} className="text-[12px] px-1"
               style={{ color: repeat ? accent : '#555' }} title="Repeat">🔁</button>
           </div>
         </div>
 
         {/* ── Right: Playlist ── */}
         <div className="flex-1 flex flex-col min-w-0">
-          <div className="px-3 py-2 text-[10px] font-bold border-b border-[#333]" style={{ color: accent }}>
+          <div className="px-3 py-2 text-[12px] font-bold border-b border-[#333]" style={{ color: accent }}>
             Now Playing — {TRACKS.length} tracks
           </div>
           <div className="flex-1 overflow-y-auto">
@@ -227,15 +227,15 @@ export default function MediaPlayerWindow() {
                   style={{ background: active ? '#2e2e3e' : 'transparent' }}
                   whileHover={{ background: '#2a2a2a' }}
                   onClick={() => selectTrack(i)}>
-                  <div className="w-5 flex-shrink-0 text-center text-[10px]" style={{ color: active ? accent : '#555' }}>
+                  <div className="w-5 flex-shrink-0 text-center text-[12px]" style={{ color: active ? accent : '#555' }}>
                     {active && playing ? '♪' : i + 1}
                   </div>
                   <span className="text-lg flex-shrink-0">{t.icon}</span>
                   <div className="flex-1 min-w-0">
-                    <div className="text-[10px] font-bold truncate" style={{ color: active ? accent : '#ccc' }}>{t.title}</div>
-                    <div className="text-[9px] text-[#666] truncate">{t.artist} · {t.year}</div>
+                    <div className="text-[12px] font-bold truncate" style={{ color: active ? accent : '#ccc' }}>{t.title}</div>
+                    <div className="text-[12px] text-[#666] truncate">{t.artist} · {t.year}</div>
                   </div>
-                  <div className="text-[9px] text-[#555] flex-shrink-0">{t.duration}</div>
+                  <div className="text-[12px] text-[#555] flex-shrink-0">{t.duration}</div>
                 </motion.div>
               );
             })}

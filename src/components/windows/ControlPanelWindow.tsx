@@ -40,13 +40,13 @@ function PanelDisplay({ onPersonalize }: { onPersonalize: () => void }) {
   const { themeId, setTheme } = useTheme();
   return (
     <div className="space-y-3">
-      <p className="text-[10px] text-[#555]">Customise the appearance of your desktop.</p>
+      <p className="text-[12px] text-[#555]">Customise the appearance of your desktop.</p>
       <div className="border border-[#b8b5a8] p-3" style={{ background: '#dde4f0' }}>
-        <div className="text-[10px] font-bold text-[#0a246a] mb-2">Colour Scheme</div>
+        <div className="text-[12px] font-bold text-[#0a246a] mb-2">Colour Scheme</div>
         <div className="grid grid-cols-2 gap-2">
           {Object.values(THEMES).map((t) => (
             <button key={t.id} onClick={() => setTheme(t.id as ThemeId)}
-              className="flex items-center gap-2 px-2 py-1.5 border text-[10px] text-left"
+              className="flex items-center gap-2 px-2 py-1.5 border text-[12px] text-left"
               style={{ background: themeId === t.id ? `${t.accent}22` : '#ece9d8', borderColor: themeId === t.id ? t.accent : '#b8b5a8', borderWidth: themeId === t.id ? 2 : 1 }}>
               <div className="w-8 h-6 rounded-sm border border-[#888] flex-shrink-0" style={{ background: t.swatch }} />
               <span className="font-bold truncate">{t.name}</span>
@@ -56,7 +56,7 @@ function PanelDisplay({ onPersonalize }: { onPersonalize: () => void }) {
         </div>
       </div>
       <button onClick={onPersonalize}
-        className="text-[10px] px-4 py-1 border border-[#888] hover:bg-[#d4d0c8]"
+        className="text-[12px] px-4 py-1 border border-[#888] hover:bg-[#d4d0c8]"
         style={{ background: 'linear-gradient(180deg,#ece9d8 0%,#d4d0c8 100%)' }}>
         🖼️ Change Wallpaper…
       </button>
@@ -73,25 +73,25 @@ function PanelSound() {
   ];
   return (
     <div className="space-y-3">
-      <p className="text-[10px] text-[#555]">Adjust the volume and sound scheme for your computer.</p>
+      <p className="text-[12px] text-[#555]">Adjust the volume and sound scheme for your computer.</p>
       <div className="flex items-center gap-3 p-3 border border-[#b8b5a8]" style={{ background: '#dde4f0' }}>
         <span className="text-2xl">{muted ? '🔇' : '🔊'}</span>
         <div>
-          <div className="text-[11px] font-bold text-[#0a246a]">Master Volume</div>
-          <div className="text-[10px] text-[#555] mt-0.5">{muted ? 'Muted' : 'On'}</div>
+          <div className="text-[13px] font-bold text-[#0a246a]">Master Volume</div>
+          <div className="text-[12px] text-[#555] mt-0.5">{muted ? 'Muted' : 'On'}</div>
         </div>
         <button onClick={toggle}
-          className="ml-auto text-[10px] px-3 py-1 border border-[#888]"
+          className="ml-auto text-[12px] px-3 py-1 border border-[#888]"
           style={{ background: muted ? 'linear-gradient(180deg,#ffd6d6 0%,#ffb0b0 100%)' : 'linear-gradient(180deg,#d6ffd6 0%,#b0ffb0 100%)' }}>
           {muted ? '🔇 Unmute' : '🔊 Mute'}
         </button>
       </div>
       <div className="border border-[#b8b5a8] p-2" style={{ background: '#ece9d8' }}>
-        <div className="text-[10px] font-bold text-[#0a246a] mb-2">Sound Scheme — Preview</div>
+        <div className="text-[12px] font-bold text-[#0a246a] mb-2">Sound Scheme — Preview</div>
         <div className="flex gap-2 flex-wrap">
           {testSounds.map((s) => (
             <button key={s.label} onClick={s.fn}
-              className="text-[10px] px-2 py-0.5 border border-[#999] hover:bg-[#d4d0c8]"
+              className="text-[12px] px-2 py-0.5 border border-[#999] hover:bg-[#d4d0c8]"
               style={{ background: 'linear-gradient(180deg,#ece9d8 0%,#d4d0c8 100%)' }}>
               ▶ {s.label}
             </button>
@@ -105,7 +105,7 @@ function PanelSound() {
 function PanelSystem() {
   const { theme } = useTheme();
   return (
-    <div className="space-y-2 text-[10px]">
+    <div className="space-y-2 text-[12px]">
       <p className="text-[#555]">View basic information about your computer&apos;s configuration.</p>
       <div className="border border-[#b8b5a8] p-3" style={{ background: '#fff' }}>
         <div className="font-bold text-[#0a246a] mb-2 pb-1 border-b border-[#ddd]">System Information</div>
@@ -130,15 +130,16 @@ function PanelSystem() {
 
 function PanelAccounts() {
   return (
-    <div className="space-y-3 text-[10px]">
+    <div className="space-y-3 text-[12px]">
       <p className="text-[#555]">Change settings for your user account.</p>
       <div className="flex items-center gap-4 p-3 border border-[#b8b5a8]" style={{ background: '#dde4f0' }}>
         <div className="w-16 h-20 border border-[#999] overflow-hidden flex-shrink-0">
+          {/* eslint-disable-next-line @next/next/no-img-element -- local avatar with graceful fallback */}
           <img src="/avatar.jpg" alt="Nischal Bhandari" className="w-full h-full object-cover object-top"
             onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
         </div>
         <div>
-          <div className="font-bold text-[13px] text-[#0a246a]">Nischal Bhandari</div>
+          <div className="font-bold text-[14px] text-[#0a246a]">Nischal Bhandari</div>
           <div className="text-[#555] mt-1">Account type: <span className="font-bold">Administrator</span></div>
           <div className="text-[#555]">Status: <span className="font-bold text-green-700">Online</span></div>
           <div className="text-[#555] mt-1">Location: Pokhara, Nepal</div>
@@ -162,11 +163,11 @@ function PanelPrograms() {
     { id: 'calculator' as const,  icon: '🔢', name: 'Calculator',                 size: '62 KB',  date: '2001' },
   ];
   return (
-    <div className="text-[10px]">
+    <div className="text-[12px]">
       <p className="text-[#555] mb-2">Currently installed programs:</p>
       <div className="border border-[#b8b5a8] overflow-hidden">
         <div className="grid font-bold px-2 py-1 border-b border-[#b8b5a8]"
-          style={{ gridTemplateColumns: '1fr 60px 50px', background: '#d4d0c8', fontSize: 9 }}>
+          style={{ gridTemplateColumns: '1fr 72px 60px', background: '#d4d0c8', fontSize: 12 }}>
           <span>Name</span><span className="text-right">Size</span><span className="text-right">Year</span>
         </div>
         <div className="max-h-40 overflow-y-auto">
@@ -175,13 +176,13 @@ function PanelPrograms() {
               style={{ gridTemplateColumns: '1fr 60px 50px' }}
               onDoubleClick={() => openWindow(a.id)}>
               <span className="flex items-center gap-1.5"><span>{a.icon}</span><span className="truncate">{a.name}</span></span>
-              <span className="text-right text-[9px] text-[#888] group-hover:text-white/70">{a.size}</span>
-              <span className="text-right text-[9px] text-[#888] group-hover:text-white/70">{a.date}</span>
+              <span className="text-right text-[12px] text-[#888] group-hover:text-white/70">{a.size}</span>
+              <span className="text-right text-[12px] text-[#888] group-hover:text-white/70">{a.date}</span>
             </div>
           ))}
         </div>
       </div>
-      <p className="text-[9px] text-[#888] mt-1">Double-click to open. {apps.length} programs listed.</p>
+      <p className="text-[12px] text-[#888] mt-1">Double-click to open. {apps.length} programs listed.</p>
     </div>
   );
 }
@@ -190,16 +191,16 @@ function PanelDateTime() {
   const now = new Date();
   const nepal = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kathmandu' }));
   return (
-    <div className="space-y-3 text-[10px]">
+    <div className="space-y-3 text-[12px]">
       <p className="text-[#555]">Date, time, and timezone settings.</p>
       <div className="border border-[#b8b5a8] p-4 text-center" style={{ background: '#fff' }}>
         <div className="text-[28px] font-bold text-[#0a246a] font-mono">
           {nepal.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
         </div>
-        <div className="text-[13px] text-[#555] mt-1">
+        <div className="text-[14px] text-[#555] mt-1">
           {nepal.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
         </div>
-        <div className="mt-2 inline-block px-3 py-1 border border-[#b8b5a8] text-[10px]" style={{ background: '#dde4f0' }}>
+        <div className="mt-2 inline-block px-3 py-1 border border-[#b8b5a8] text-[12px]" style={{ background: '#dde4f0' }}>
           🌏 Asia/Kathmandu — UTC+5:45
         </div>
       </div>
@@ -209,7 +210,7 @@ function PanelDateTime() {
 
 function PanelRegional() {
   return (
-    <div className="space-y-2 text-[10px]">
+    <div className="space-y-2 text-[12px]">
       <p className="text-[#555]">Language, number, and currency format settings.</p>
       {[
         ['Location', '🇳🇵 Pokhara, Nepal'],
@@ -232,7 +233,7 @@ function PanelRegional() {
 function PanelSecurity() {
   const { openWindow } = useWindows();
   return (
-    <div className="space-y-2 text-[10px]">
+    <div className="space-y-2 text-[12px]">
       <p className="text-[#555]">Windows Security Center helps keep your computer secure.</p>
       {[
         { icon: '✅', label: 'Firewall', status: 'ON', color: '#2e7d32' },
@@ -247,7 +248,7 @@ function PanelSecurity() {
         </div>
       ))}
       <button onClick={() => openWindow('certs')}
-        className="text-[10px] px-3 py-1 border border-[#888] hover:bg-[#d4d0c8] mt-1"
+        className="text-[12px] px-3 py-1 border border-[#888] hover:bg-[#d4d0c8] mt-1"
         style={{ background: 'linear-gradient(180deg,#ece9d8 0%,#d4d0c8 100%)' }}>
         🏆 View Certificates
       </button>
@@ -257,10 +258,10 @@ function PanelSecurity() {
 
 function PanelScreenSaver() {
   return (
-    <div className="space-y-3 text-[10px]">
+    <div className="space-y-3 text-[12px]">
       <p className="text-[#555]">Screen saver settings. The screensaver activates after 60 seconds of inactivity.</p>
       <div className="border border-[#b8b5a8] p-3 text-center" style={{ background: '#000', borderRadius: 2 }}>
-        <div className="text-green-400 font-mono text-[11px] leading-relaxed">
+        <div className="text-green-400 font-mono text-[13px] leading-relaxed">
           <div>{'> NISCHAL_OS v2026 ACTIVE'}</div>
           <div>{'> IDLE DETECTED...'}</div>
           <div className="animate-pulse">{'> SCREENSAVER LOADING ██████░░░░'}</div>
@@ -269,8 +270,8 @@ function PanelScreenSaver() {
       <div className="flex gap-2">
         {[['Screen Saver', 'Matrix Rain'], ['Wait', '60 seconds'], ['On resume', 'Show desktop']].map(([k, v]) => (
           <div key={k} className="flex-1 border border-[#b8b5a8] p-2" style={{ background: '#ece9d8' }}>
-            <div className="text-[9px] text-[#777]">{k}</div>
-            <div className="font-bold text-[10px] text-[#0a246a]">{v}</div>
+            <div className="text-[12px] text-[#777]">{k}</div>
+            <div className="font-bold text-[12px] text-[#0a246a]">{v}</div>
           </div>
         ))}
       </div>
@@ -301,9 +302,9 @@ export default function ControlPanelWindow() {
   const toolbar = (
     <div className="bg-[#ece9d8] border-b border-[#aaa] px-2 py-1 flex items-center gap-2">
       <div className="flex gap-0.5">
-        <button onClick={() => setPanel('home')} className="text-[10px] px-2 py-0.5 bg-[#d4d0c8] border border-[#999] hover:bg-[#e0ddd5]">◀ Back</button>
+        <button onClick={() => setPanel('home')} className="text-[12px] px-2 py-0.5 bg-[#d4d0c8] border border-[#999] hover:bg-[#e0ddd5]">◀ Back</button>
       </div>
-      <div className="flex-1 flex items-center bg-white border border-[#999] px-2 py-0.5 text-[10px] gap-1">
+      <div className="flex-1 flex items-center bg-white border border-[#999] px-2 py-0.5 text-[12px] gap-1">
         <span>⚙️</span>
         <span className="text-[#0a246a] truncate">
           Control Panel{currentItem ? ` \\ ${currentItem.label}` : ''}
@@ -311,7 +312,7 @@ export default function ControlPanelWindow() {
       </div>
       <div className="flex gap-0.5">
         <button onClick={() => setView(v => v === 'classic' ? 'category' : 'classic')}
-          className="text-[9px] px-2 py-0.5 bg-[#d4d0c8] border border-[#999] hover:bg-[#e0ddd5]">
+          className="text-[12px] px-2 py-0.5 bg-[#d4d0c8] border border-[#999] hover:bg-[#e0ddd5]">
           {view === 'classic' ? '📋 Category' : '⊞ Classic'} View
         </button>
       </div>
@@ -323,19 +324,19 @@ export default function ControlPanelWindow() {
       statusText={`${ITEMS.length} objects | Control Panel`} toolbar={toolbar}>
       <div className="flex h-full" style={{ minHeight: 0 }}>
         {/* Sidebar */}
-        <div className="w-[140px] flex-shrink-0 border-r border-[#c0bdb0] p-2 text-[10px]" style={{ background: '#dde4f0' }}>
+        <div className="w-[140px] flex-shrink-0 border-r border-[#c0bdb0] p-2 text-[12px]" style={{ background: '#dde4f0' }}>
           <div className="font-bold text-[#0a246a] mb-2 pb-1 border-b border-[#b8b5a8]">Control Panel</div>
-          <p className="text-[9px] text-[#555] leading-relaxed">
+          <p className="text-[12px] text-[#555] leading-relaxed">
             Pick a category to change Windows settings, or switch to Classic View.
           </p>
           <div className="mt-3 space-y-1">
-            <div className="text-[9px] font-bold text-[#0a246a] uppercase tracking-wide mb-1">See Also</div>
+            <div className="text-[12px] font-bold text-[#0a246a] uppercase tracking-wide mb-1">See Also</div>
             {[
               { label: '❓ Help & Support', id: 'shortcuts' as const },
               { label: '🌐 Windows Update', id: 'ie' as const },
             ].map((link) => (
               <button key={link.label} onClick={() => openWindow(link.id)}
-                className="block w-full text-left text-[9px] text-[#0000cc] underline hover:text-[#c00]">
+                className="block w-full text-left text-[12px] text-[#0000cc] underline hover:text-[#c00]">
                 {link.label}
               </button>
             ))}
@@ -350,7 +351,7 @@ export default function ControlPanelWindow() {
                 transition={{ duration: 0.1 }}>
                 {view === 'classic' ? (
                   <>
-                    <p className="text-[10px] text-[#555] mb-3">
+                    <p className="text-[12px] text-[#555] mb-3">
                       Double-click an item to open its settings.
                     </p>
                     <div className="grid grid-cols-3 gap-3">
@@ -363,7 +364,7 @@ export default function ControlPanelWindow() {
                           title={item.description}
                         >
                           <span className="text-2xl">{item.icon}</span>
-                          <span className="text-[9px] leading-tight text-[#0a246a]">{item.label}</span>
+                          <span className="text-[12px] leading-tight text-[#0a246a]">{item.label}</span>
                         </motion.div>
                       ))}
                     </div>
@@ -378,8 +379,8 @@ export default function ControlPanelWindow() {
                         onDoubleClick={() => handleOpen(item)}>
                         <span className="text-xl">{item.icon}</span>
                         <div>
-                          <div className="text-[10px] font-bold text-[#0a246a]">{item.label}</div>
-                          <div className="text-[9px] text-[#666]">{item.description}</div>
+                          <div className="text-[12px] font-bold text-[#0a246a]">{item.label}</div>
+                          <div className="text-[12px] text-[#666]">{item.description}</div>
                         </div>
                       </motion.div>
                     ))}
@@ -392,8 +393,8 @@ export default function ControlPanelWindow() {
                 <div className="flex items-center gap-2 mb-3 pb-2 border-b border-[#c0bdb0]">
                   <span className="text-xl">{currentItem?.icon}</span>
                   <div>
-                    <div className="text-[12px] font-bold text-[#0a246a]">{currentItem?.label}</div>
-                    <div className="text-[9px] text-[#666]">{currentItem?.description}</div>
+                    <div className="text-[13px] font-bold text-[#0a246a]">{currentItem?.label}</div>
+                    <div className="text-[12px] text-[#666]">{currentItem?.description}</div>
                   </div>
                 </div>
                 {panel === 'display'     && <PanelDisplay onPersonalize={() => openWindow('about')} />}

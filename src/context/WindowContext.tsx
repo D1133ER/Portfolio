@@ -23,7 +23,7 @@ const defaultWindows: WindowState[] = [
   { id: 'notepad',      title: 'Untitled — Notepad',              icon: '🗒️', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 180, y: 80  }, size: { width: 480, height: 380 } },
   { id: 'taskmanager',  title: 'Windows Task Manager',            icon: '📋', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 160, y: 70  }, size: { width: 500, height: 440 } },
   { id: 'paint',        title: 'Untitled — Paint',                icon: '🎨', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 80,  y: 40  }, size: { width: 640, height: 520 } },
-  { id: 'calculator',   title: 'Calculator',                      icon: '🔢', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 300, y: 120 }, size: { width: 240, height: 280 } },
+  { id: 'calculator',   title: 'Calculator',                      icon: '🔢', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 300, y: 100 }, size: { width: 280, height: 400 } },
   { id: 'controlpanel', title: 'Control Panel',                   icon: '⚙️', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 100, y: 50  }, size: { width: 560, height: 440 } },
   { id: 'mycomputer',   title: 'My Computer',                     icon: '💻', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 90,  y: 45  }, size: { width: 580, height: 460 } },
   { id: 'ie',           title: 'Internet Explorer',               icon: '🌐', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 110, y: 55  }, size: { width: 700, height: 520 } },
@@ -146,7 +146,11 @@ export function WindowProvider({ children }: { children: React.ReactNode }) {
   const [windows, dispatch] = useReducer(reducer, defaultWindows);
   const [recycledIds, setRecycledIds] = React.useState<WindowId[]>([]);
   const windowsRef = useRef(windows);
-  windowsRef.current = windows;
+
+  // Keep ref in sync with latest state (safe to read from callbacks/effects)
+  useEffect(() => {
+    windowsRef.current = windows;
+  }, [windows]);
 
   // Hydrate persisted state after mount to avoid SSR mismatch
   const isInitialMount = useRef(true);

@@ -2,7 +2,8 @@
 
 import { useState, useRef, useCallback, useEffect } from 'react';
 import XPWindow from '../XPWindow';
-import { useWindows } from '@/context/WindowContext';
+
+const MENU_NAMES = ['File', 'Edit', 'Format', 'View'] as const;
 
 const DEFAULT_TEXT = `Welcome to Notepad!
 
@@ -13,8 +14,6 @@ Tip: Use File > Save As to download your notes as a .txt file.
 `;
 
 export default function NotepadWindow() {
-  const { windows } = useWindows();
-  const win = windows.find((w) => w.id === 'notepad');
   const [text, setText] = useState(DEFAULT_TEXT);
   const [wordWrap, setWordWrap] = useState(true);
   const [modified, setModified] = useState(false);
@@ -23,9 +22,6 @@ export default function NotepadWindow() {
   const [statusMsg, setStatusMsg] = useState('');
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-
-  // Update window title when modified
-  const titlePrefix = modified ? '*' : '';
 
   const lineCount = text.split('\n').length;
   const charCount = text.length;
@@ -140,25 +136,42 @@ export default function NotepadWindow() {
     return () => document.removeEventListener('click', close);
   }, []);
 
-  const menus: Record<string, { label: string; action?: () => void; separator?: boolean }[]> = {
+  type MenuAction = 'new' | 'open' | 'save' | 'print' | 'selectAll' | 'copy' | 'timestamp' | 'wordWrap' | 'find';
+
+  const runMenuAction = (action: MenuAction) => {
+    switch (action) {
+      case 'new':        handleNew(); break;
+      case 'open':       handleOpen(); break;
+      case 'save':       handleSave(); break;
+      case 'print':      window.print(); break;
+      case 'selectAll':  handleSelectAll(); break;
+      case 'copy':       void handleCopy(); break;
+      case 'timestamp':  handleTimestamp(); break;
+      case 'wordWrap':   setWordWrap((p) => !p); break;
+      case 'find':       setShowFindBar((p) => !p); break;
+    }
+    setOpenMenu(null);
+  };
+
+  const menus: Record<string, { label: string; action?: MenuAction; separator?: boolean }[]> = {
     File: [
-      { label: 'New',     action: handleNew },
-      { label: 'Open…',  action: handleOpen },
-      { label: 'Save As…', action: handleSave },
+      { label: 'New',     action: 'new' },
+      { label: 'Open…',  action: 'open' },
+      { label: 'Save As…', action: 'save' },
       { label: '', separator: true },
-      { label: 'Print',  action: () => window.print() },
+      { label: 'Print',  action: 'print' },
     ],
     Edit: [
-      { label: 'Select All', action: handleSelectAll },
-      { label: 'Copy',       action: handleCopy },
+      { label: 'Select All', action: 'selectAll' },
+      { label: 'Copy',       action: 'copy' },
       { label: '', separator: true },
-      { label: 'Time/Date',  action: handleTimestamp },
+      { label: 'Time/Date',  action: 'timestamp' },
     ],
     Format: [
-      { label: wordWrap ? '✓ Word Wrap' : '  Word Wrap', action: () => setWordWrap((p) => !p) },
+      { label: wordWrap ? '✓ Word Wrap' : '  Word Wrap', action: 'wordWrap' },
     ],
     View: [
-      { label: 'Find…',   action: () => { setShowFindBar((p) => !p); setOpenMenu(null); } },
+      { label: 'Find…',   action: 'find' },
     ],
   };
 
@@ -170,10 +183,10 @@ export default function NotepadWindow() {
           className="flex items-center bg-[#ece9d8] border-b border-[#b0ada0] px-1 flex-shrink-0"
           style={{ height: 20 }}
         >
-          {Object.keys(menus).map((menuName) => (
+          {MENU_NAMES.map((menuName) => (
             <div key={menuName} className="relative">
               <button
-                className="px-2 text-[11px] hover:bg-[#316ac5] hover:text-white rounded-sm py-0.5"
+                className="px-2 text-[13px] hover:bg-[#316ac5] hover:text-white rounded-sm py-0.5"
                 style={{ background: openMenu === menuName ? '#316ac5' : undefined, color: openMenu === menuName ? '#fff' : undefined }}
                 onClick={(e) => { e.stopPropagation(); setOpenMenu(openMenu === menuName ? null : menuName); }}
               >
@@ -191,8 +204,8 @@ export default function NotepadWindow() {
                     ) : (
                       <button
                         key={item.label}
-                        className="block w-full text-left px-4 py-0.5 text-[11px] hover:bg-[#316ac5] hover:text-white"
-                        onClick={() => { item.action?.(); setOpenMenu(null); }}
+                        className="block w-full text-left px-4 py-0.5 text-[13px] hover:bg-[#316ac5] hover:text-white"
+                        onClick={() => { if (item.action) runMenuAction(item.action); else setOpenMenu(null); }}
                       >
                         {item.label}
                       </button>
@@ -207,9 +220,9 @@ export default function NotepadWindow() {
         {/* Find bar */}
         {showFindBar && (
           <div className="flex items-center gap-2 px-2 py-1 bg-[#f0f0e8] border-b border-[#bbb] flex-shrink-0">
-            <span className="text-[10px]">Find:</span>
+            <span className="text-[12px]">Find:</span>
             <input
-              className="border border-[#999] px-1 text-[11px] bg-white outline-none flex-1"
+              className="border border-[#999] px-1 text-[13px] bg-white outline-none flex-1"
               style={{ height: 18 }}
               value={findQuery}
               onChange={(e) => setFindQuery(e.target.value)}
@@ -218,14 +231,14 @@ export default function NotepadWindow() {
               autoFocus
             />
             <button
-              className="text-[10px] px-2 border border-[#999] bg-[#d4d0c8] hover:bg-[#e0ddd5]"
+              className="text-[12px] px-2 border border-[#999] bg-[#d4d0c8] hover:bg-[#e0ddd5]"
               style={{ height: 18 }}
               onClick={handleFind}
             >
               Find
             </button>
             <button
-              className="text-[10px] px-1 hover:opacity-70"
+              className="text-[12px] px-1 hover:opacity-70"
               onClick={() => setShowFindBar(false)}
             >
               ✕
@@ -236,7 +249,7 @@ export default function NotepadWindow() {
         {/* Textarea */}
         <textarea
           ref={textareaRef}
-          className="flex-1 resize-none outline-none bg-white text-[12px] p-1"
+          className="flex-1 resize-none outline-none bg-white text-[13px] p-1"
           style={{
             fontFamily: 'Courier New, monospace',
             lineHeight: 1.5,
@@ -256,7 +269,7 @@ export default function NotepadWindow() {
         {/* Status bar */}
         <div
           className="flex items-center justify-between px-2 flex-shrink-0 border-t border-[#b0ada0]"
-          style={{ height: 18, background: '#ece9d8', fontSize: 10, color: '#555' }}
+          style={{ height: 24, background: '#ece9d8', fontSize: 12, color: '#555' }}
         >
           <span>{statusMsg || `Ln ${caretInfo.line}, Col ${caretInfo.col}`}</span>
           <span>{lineCount} lines · {charCount} chars{modified ? ' · Modified' : ''}</span>
