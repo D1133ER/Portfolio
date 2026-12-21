@@ -1,11 +1,34 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState, useCallback, useRef, useMemo } from 'react';
+import { useState, useCallback, useRef, useMemo, useEffect, type PointerEvent as ReactPointerEvent } from 'react';
 import { useWindows } from '@/context/WindowContext';
 import { WindowId } from '@/types';
+import XPDialog from './XPDialog';
+import {
+  DESKTOP_CELL,
+  getCustomDesktopItems,
+  getDesktopLayout,
+  gridPosition,
+  removeCustomDesktopItem,
+  saveDesktopLayout,
+  snapToGrid,
+  type CustomDesktopItem,
+  type DesktopLayout,
+  type DesktopPoint,
+  type DesktopSortMode,
+} from '@/utils/desktop';
 
-export type IconSortMode = 'name' | 'type' | null;
+export type IconSortMode = DesktopSortMode;
+
+interface DesktopEntry {
+  id: string;
+  icon: string;
+  label: string;
+  kind: 'app' | 'recycle' | 'folder' | 'text';
+  windowId?: WindowId;
+  createdAt?: string;
+}
 
 const desktopIcons: { id: WindowId | '__recycle__'; icon: string; label: string }[] = [
   { id: 'about',       icon: '🖥️', label: 'My Portfolio'  },
@@ -31,7 +54,7 @@ const desktopIcons: { id: WindowId | '__recycle__'; icon: string; label: string 
   { id: '__recycle__', icon: '🗑️', label: 'Recycle Bin'  },
 ];
 
-// Map WindowId → display title for the Recycle Bin dialog
+// Map WindowId → display title for the Recycle Bin dialog and Properties
 const windowTitles: Record<WindowId, string> = {
   about:      'My Portfolio',
   experience: 'My Experience',
@@ -67,16 +90,262 @@ const windowIcons: Record<WindowId, string> = {
   calculator: '🔢', controlpanel: '⚙️', mycomputer: '💻', ie: '🌐', mediaplayer: '▶️',
 };
 
-export default function DesktopIcons({ sortMode }: { sortMode?: IconSortMode }) {
+function customToEntry(item: CustomDesktopItem): DesktopEntry {
+  return {
+    id: item.id,
+    icon: item.icon,
+    label: item.label,
+    kind: item.kind,
+    createdAt: item.createdAt,
+  };
+}
+
+function kindRank(entry: DesktopEntry) {
+  if (entry.kind === 'app') return 0;
+  if (entry.kind === 'folder') return 1;
+  return 2;
+}
+
+export default function DesktopIcons({
+  refreshKey = 0,
+}: {
+  refreshKey?: number;
+}) {
   const { openWindow, recycledIds, restoreFromRecycle, emptyRecycleBin } = useWindows();
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [customItems, setCustomItems] = useState<CustomDesktopItem[]>(() => getCustomDesktopItems());
+  const [layout, setLayout] = useState<DesktopLayout>(() => getDesktopLayout());
+  const [viewport, setViewport] = useState(() => ({
+    width: typeof window === 'undefined' ? 1280 : window.innerWidth,
+    height: typeof window === 'undefined' ? 720 : window.innerHeight,
+  }));
   const [showRecycleBin, setShowRecycleBin] = useState(false);
   const [iconMenu, setIconMenu] = useState<{ id: string; x: number; y: number } | null>(null);
-  const [recycleBinPos, setRecycleBinPos] = useState<{ x: number; y: number } | null>(null);
+  const [propertiesItem, setPropertiesItem] = useState<DesktopEntry | null>(null);
+  const [deleteItem, setDeleteItem] = useState<DesktopEntry | null>(null);
+  const [folderDialog, setFolderDialog] = useState<DesktopEntry | null>(null);
+  const [recycleBinPos, setRecycleBinPos] = useState<DesktopPoint | null>(null);
+
+  const anchorRef = useRef<string | null>(null);
+  const layoutRef = useRef(layout);
+  const dragRef = useRef<{
+    id: string;
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+    lastX: number;
+    lastY: number;
+    moved: boolean;
+    pointerType: string;
+  } | null>(null);
+  const dragRafRef = useRef(0);
   const recycleDragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
   const recycleDialogRef = useRef<HTMLDivElement>(null);
   const recycleRafRef = useRef(0);
 
+  useEffect(() => {
+    layoutRef.current = layout;
+  }, [layout]);
+
+  // Re-read shared desktop state when the context menu changes it.
+  useEffect(() => {
+    const reloadLayout = () => setLayout(getDesktopLayout());
+    const reloadItems = () => setCustomItems(getCustomDesktopItems());
+    window.addEventListener('xp:desktop-layout', reloadLayout);
+    window.addEventListener('xp:desktop-items', reloadItems);
+    return () => {
+      window.removeEventListener('xp:desktop-layout', reloadLayout);
+      window.removeEventListener('xp:desktop-items', reloadItems);
+    };
+  }, []);
+
+  useEffect(() => {
+    const update = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
+
+  const entries = useMemo(() => {
+    const recycle = desktopIcons.filter((item) => item.id === '__recycle__');
+    const apps = desktopIcons
+      .filter((item) => item.id !== '__recycle__')
+      .map<DesktopEntry>((item) => ({
+        id: item.id,
+        icon: item.icon,
+        label: item.label,
+        kind: 'app',
+        windowId: item.id as WindowId,
+      }));
+    const combined = [...apps, ...customItems.map(customToEntry)];
+
+    if (layout.sortMode === 'name') {
+      combined.sort((a, b) => a.label.localeCompare(b.label));
+    } else if (layout.sortMode === 'type') {
+      combined.sort((a, b) => kindRank(a) - kindRank(b) || a.label.localeCompare(b.label));
+    }
+
+    return [
+      ...combined,
+      ...recycle.map<DesktopEntry>((item) => ({
+        id: item.id,
+        icon: item.icon,
+        label: item.label,
+        kind: 'recycle',
+      })),
+    ];
+  }, [customItems, layout.sortMode]);
+
+  const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+
+  const positions = useMemo(() => {
+    const map = new Map<string, DesktopPoint>();
+    const maxX = Math.max(0, viewport.width - DESKTOP_CELL.width - 4);
+    const maxY = Math.max(0, viewport.height - 44 - DESKTOP_CELL.height);
+
+    entries.forEach((entry, index) => {
+      const fallback = gridPosition(index, viewport.height);
+      const saved = layout.autoArrange ? undefined : layout.positions[entry.id];
+      const point = saved ?? fallback;
+      map.set(entry.id, {
+        x: Math.max(0, Math.min(point.x, maxX)),
+        y: Math.max(0, Math.min(point.y, maxY)),
+      });
+    });
+    return map;
+  }, [entries, layout, viewport]);
+
+  const selectIcon = useCallback((id: string, e: ReactPointerEvent | React.MouseEvent) => {
+    const orderedIds = entries.map((entry) => entry.id);
+    if (e.shiftKey && anchorRef.current) {
+      const from = orderedIds.indexOf(anchorRef.current);
+      const to = orderedIds.indexOf(id);
+      if (from >= 0 && to >= 0) {
+        const [start, end] = from <= to ? [from, to] : [to, from];
+        setSelectedIds(orderedIds.slice(start, end + 1));
+        return;
+      }
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+      anchorRef.current = id;
+      return;
+    }
+
+    setSelectedIds([id]);
+    anchorRef.current = id;
+  }, [entries]);
+
+  const openEntry = useCallback((entry: DesktopEntry) => {
+    if (entry.kind === 'recycle') {
+      setRecycleBinPos(null);
+      setShowRecycleBin(true);
+      return;
+    }
+    if (entry.kind === 'folder') {
+      setFolderDialog(entry);
+      return;
+    }
+    if (entry.kind === 'text') {
+      openWindow('notepad');
+      return;
+    }
+    if (entry.windowId) openWindow(entry.windowId);
+  }, [openWindow]);
+
+  const handlePointerDown = useCallback((e: ReactPointerEvent, entry: DesktopEntry) => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    setIconMenu(null);
+    selectIcon(entry.id, e);
+
+    const current = positions.get(entry.id) ?? gridPosition(0, viewport.height);
+    dragRef.current = {
+      id: entry.id,
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: current.x,
+      origY: current.y,
+      lastX: current.x,
+      lastY: current.y,
+      moved: false,
+      pointerType: e.pointerType,
+    };
+
+    const maxX = Math.max(0, viewport.width - DESKTOP_CELL.width - 4);
+    const maxY = Math.max(0, viewport.height - 44 - DESKTOP_CELL.height);
+
+    const onMove = (ev: PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag) return;
+      const dx = ev.clientX - drag.startX;
+      const dy = ev.clientY - drag.startY;
+      if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+      drag.moved = true;
+      drag.lastX = Math.max(0, Math.min(drag.origX + dx, maxX));
+      drag.lastY = Math.max(0, Math.min(drag.origY + dy, maxY));
+
+      cancelAnimationFrame(dragRafRef.current);
+      dragRafRef.current = requestAnimationFrame(() => {
+        const active = dragRef.current;
+        if (!active) return;
+        setLayout((prev) => ({
+          ...prev,
+          positions: { ...prev.positions, [active.id]: { x: active.lastX, y: active.lastY } },
+        }));
+      });
+    };
+
+    const onUp = (ev: PointerEvent) => {
+      const drag = dragRef.current;
+      dragRef.current = null;
+      cancelAnimationFrame(dragRafRef.current);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      if (!drag) return;
+
+      if (drag.moved) {
+        const currentLayout = layoutRef.current;
+        const next: DesktopLayout = {
+          ...currentLayout,
+          positions: { ...currentLayout.positions },
+        };
+        if (currentLayout.autoArrange) {
+          delete next.positions[drag.id];
+        } else {
+          const point = currentLayout.alignGrid
+            ? snapToGrid({ x: drag.lastX, y: drag.lastY })
+            : { x: drag.lastX, y: drag.lastY };
+          next.positions[drag.id] = point;
+        }
+        saveDesktopLayout(next, false);
+        setLayout(next);
+      } else if (drag.pointerType === 'touch' || drag.pointerType === 'pen') {
+        // Touch screens don't have a reliable double-click — single tap opens.
+        openEntry(entry);
+      } else if (ev.type === 'pointercancel') {
+        setLayout((prev) => ({ ...prev }));
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  }, [openEntry, positions, selectIcon, viewport]);
+
+  const handleIconContextMenu = useCallback((entry: DesktopEntry, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!selectedSet.has(entry.id)) {
+      setSelectedIds([entry.id]);
+      anchorRef.current = entry.id;
+    }
+    setIconMenu({ id: entry.id, x: e.clientX, y: e.clientY });
+  }, [selectedSet]);
+
+  // ── Recycle Bin dragging ────────────────────────────────────────────────────
   const handleRecycleDragStart = useCallback((clientX: number, clientY: number) => {
     const el = recycleDialogRef.current;
     if (!el) return;
@@ -109,88 +378,67 @@ export default function DesktopIcons({ sortMode }: { sortMode?: IconSortMode }) 
     document.addEventListener('touchend', onUp);
   }, [recycleBinPos]);
 
-  const handleClick = useCallback((id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setSelected(id);
-    setIconMenu(null);
-  }, []);
-
-  const handleIconContextMenu = useCallback((id: string, e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setSelected(id);
-    setIconMenu({ id, x: e.clientX, y: e.clientY });
-  }, []);
-
-  // Sorted icon list derived from sortMode prop
-  const sortedIcons = useMemo(() => {
-    const appIcons = desktopIcons.filter((i) => i.id !== '__recycle__');
-    const recycle  = desktopIcons.filter((i) => i.id === '__recycle__');
-    if (sortMode === 'name') {
-      return [...appIcons.sort((a, b) => a.label.localeCompare(b.label)), ...recycle];
-    }
-    if (sortMode === 'type') {
-      return [
-        ...appIcons.filter((i) => !['minesweeper','notepad','paint'].includes(i.id as string)).sort((a, b) => a.label.localeCompare(b.label)),
-        ...appIcons.filter((i) =>  ['minesweeper','notepad','paint'].includes(i.id as string)).sort((a, b) => a.label.localeCompare(b.label)),
-        ...recycle,
-      ];
-    }
-    return desktopIcons;
-  }, [sortMode]);
-
-  const handleDoubleClick = useCallback((id: string) => {
-    if (id === '__recycle__') {
-      setRecycleBinPos(null);
-      setShowRecycleBin(true);
-      return;
-    }
-    openWindow(id as WindowId);
-    setSelected(id);
-  }, [openWindow]);
+  const menuEntry = iconMenu ? entries.find((entry) => entry.id === iconMenu.id) : null;
 
   return (
     <div
-      className="absolute top-2 left-2 z-[5] flex flex-col flex-wrap gap-1 xp-desktop-icons"
-      style={{ maxHeight: 'calc(100dvh - 60px)', maxWidth: 'calc(100vw - 8px)', overflow: 'hidden' }}
-      onClick={() => { setSelected(null); setIconMenu(null); }}
+      className="absolute top-0 left-0 z-[5] xp-desktop-icons"
+      style={{ width: '100%', height: 'calc(100dvh - 36px - env(safe-area-inset-bottom, 0px))' }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          setSelectedIds([]);
+          anchorRef.current = null;
+          setIconMenu(null);
+        }
+      }}
+      onContextMenu={(e) => {
+        if (e.target === e.currentTarget) {
+          setSelectedIds([]);
+          anchorRef.current = null;
+          setIconMenu(null);
+        }
+      }}
     >
-      {sortedIcons.map((item, i) => {
-        const isSelected = selected === item.id;
-        const isRecycle  = item.id === '__recycle__';
+      {entries.map((entry, i) => {
+        const isSelected = selectedSet.has(entry.id);
+        const isRecycle = entry.kind === 'recycle';
+        const point = positions.get(entry.id) ?? gridPosition(i, viewport.height);
         return (
           <motion.div
-            key={item.id}
-            className="flex flex-col items-center gap-0.5 cursor-pointer w-[60px] sm:w-[68px] p-1 rounded-sm"
+            key={`${entry.id}-${refreshKey}`}
+            className="absolute flex flex-col items-center gap-0.5 cursor-pointer w-[64px] sm:w-[72px] p-1 rounded-sm"
             role="button"
             tabIndex={0}
-            aria-label={`Open ${item.label}`}
+            aria-label={`Open ${entry.label}`}
+            aria-pressed={isSelected}
             style={{
+              left: point.x,
+              top: point.y,
               backgroundColor: isSelected ? 'rgba(49,106,197,0.55)' : 'transparent',
               outline: isSelected ? '1px dotted rgba(255,255,255,0.7)' : 'none',
+              touchAction: 'none',
+              userSelect: 'none',
             }}
             initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1   }}
-            transition={{ delay: i * 0.04, duration: 0.2, ease: 'easeOut' }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: i * 0.025, duration: 0.18, ease: 'easeOut' }}
             whileHover={{ backgroundColor: isSelected ? 'rgba(49,106,197,0.55)' : 'rgba(49,106,197,0.3)' }}
-            whileTap={{ scale: 0.92 }}
-            onClick={(e) => handleClick(item.id, e)}
-            onDoubleClick={() => handleDoubleClick(item.id)}
-            onTouchEnd={(e) => { e.preventDefault(); handleDoubleClick(item.id); }}
+            whileTap={{ scale: 0.94 }}
+            onPointerDown={(e) => handlePointerDown(e, entry)}
+            onDoubleClick={() => openEntry(entry)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                handleDoubleClick(item.id);
+                openEntry(entry);
               }
             }}
-            onContextMenu={(e) => handleIconContextMenu(item.id, e)}
+            onContextMenu={(e) => handleIconContextMenu(entry, e)}
           >
             <motion.span
-              className="text-[28px] sm:text-[34px] leading-none select-none relative"
+              className="text-[28px] sm:text-[34px] leading-none select-none relative pointer-events-none"
               whileHover={{ scale: 1.1 }}
             >
-              {item.icon}
-              {/* Badge showing number of recycled items on the bin */}
+              {entry.icon}
               {isRecycle && recycledIds.length > 0 && (
                 <span
                   className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white text-[12px] font-bold flex items-center justify-center leading-none"
@@ -201,10 +449,10 @@ export default function DesktopIcons({ sortMode }: { sortMode?: IconSortMode }) 
               )}
             </motion.span>
             <span
-              className="text-white text-[12px] text-center leading-tight select-none w-full"
+              className="text-white text-[12px] text-center leading-tight select-none w-full break-words pointer-events-none"
               style={{ textShadow: '1px 1px 2px #000, 0 0 4px #000' }}
             >
-              {item.label}
+              {entry.label}
             </span>
           </motion.div>
         );
@@ -212,29 +460,32 @@ export default function DesktopIcons({ sortMode }: { sortMode?: IconSortMode }) 
 
       {/* ── Per-icon context menu ── */}
       <AnimatePresence>
-        {iconMenu && iconMenu.id !== '__recycle__' && (
+        {iconMenu && menuEntry && (
           <>
             <div className="fixed inset-0 z-[92]" onClick={() => setIconMenu(null)}
               onContextMenu={(e) => { e.preventDefault(); setIconMenu(null); }} />
             <motion.div
-              className="fixed z-[93] min-w-[140px]"
+              className="fixed z-[93] min-w-[168px]"
               style={{
-                left: Math.min(iconMenu.x, (typeof window !== 'undefined' ? window.innerWidth : 800) - 148),
-                top:  Math.min(iconMenu.y, (typeof window !== 'undefined' ? window.innerHeight : 600) - 80),
+                left: Math.min(iconMenu.x, (typeof window !== 'undefined' ? window.innerWidth : 800) - 176),
+                top: Math.min(iconMenu.y, (typeof window !== 'undefined' ? window.innerHeight : 600) - 120),
                 background: '#ece9d8',
                 border: '1px solid #888',
                 boxShadow: '3px 3px 10px rgba(0,0,0,0.45)',
                 fontFamily: 'Tahoma, sans-serif',
               }}
               initial={{ opacity: 0, scale: 0.92, y: -4 }}
-              animate={{ opacity: 1, scale: 1,    y: 0 }}
-              exit={{    opacity: 0, scale: 0.92, y: -4 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.92, y: -4 }}
               transition={{ duration: 0.1 }}
             >
               {[
-                { label: `💻 Open`, action: () => { handleDoubleClick(iconMenu.id); setIconMenu(null); } },
+                { label: '📂 Open', action: () => { openEntry(menuEntry); setIconMenu(null); } },
                 null,
-                { label: `ℹ️  Properties`, action: () => { openWindow('about'); setIconMenu(null); } },
+                { label: 'ℹ️ Properties', action: () => { setPropertiesItem(menuEntry); setIconMenu(null); } },
+                ...(menuEntry.kind === 'folder' || menuEntry.kind === 'text'
+                  ? [{ label: '🗑️ Delete', action: () => { setDeleteItem(menuEntry); setIconMenu(null); } }]
+                  : []),
               ].map((item, i) =>
                 item === null ? (
                   <div key={i} className="h-px bg-[#b0ada0] mx-1 my-0.5" />
@@ -255,10 +506,7 @@ export default function DesktopIcons({ sortMode }: { sortMode?: IconSortMode }) 
       <AnimatePresence>
         {showRecycleBin && (
           <>
-            <div
-              className="fixed inset-0 z-[95]"
-              onClick={() => setShowRecycleBin(false)}
-            />
+            <div className="fixed inset-0 z-[95]" onClick={() => setShowRecycleBin(false)} />
             <motion.div
               ref={recycleDialogRef}
               className="fixed z-[96] flex flex-col"
@@ -327,7 +575,7 @@ export default function DesktopIcons({ sortMode }: { sortMode?: IconSortMode }) 
                           <span className="text-[13px] text-[#333]">{windowTitles[id]}</span>
                         </div>
                         <button
-                          className="text-[12px] px-2 py-0.5 border border-[#999] bg-[#d4d0c8] hover:bg-[#e0ddd5] text-[#0a246a] opacity-0 group-hover:opacity-100 transition-opacity"
+                          className="text-[12px] px-2 py-0.5 border border-[#999] bg-[#d4d0c8] hover:bg-[#e0ddd5] text-[#0a246a] opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
                           onClick={() => { restoreFromRecycle(id); setShowRecycleBin(false); }}
                         >
                           Restore
@@ -346,7 +594,7 @@ export default function DesktopIcons({ sortMode }: { sortMode?: IconSortMode }) 
                     <button
                       className="text-[12px] px-3 py-1 border border-[#999] hover:bg-[#d4d0c8]"
                       style={{ background: 'linear-gradient(180deg, #ece9d8 0%, #d4d0c8 100%)' }}
-                      onClick={() => { recycledIds.forEach(id => restoreFromRecycle(id)); setShowRecycleBin(false); }}
+                      onClick={() => { recycledIds.forEach((id) => restoreFromRecycle(id)); setShowRecycleBin(false); }}
                     >
                       Restore All
                     </button>
@@ -364,6 +612,68 @@ export default function DesktopIcons({ sortMode }: { sortMode?: IconSortMode }) 
           </>
         )}
       </AnimatePresence>
+
+      {/* ── Properties dialog ── */}
+      {propertiesItem && (
+        <XPDialog
+          title={`${propertiesItem.label} Properties`}
+          icon={propertiesItem.icon}
+          onClose={() => setPropertiesItem(null)}
+          buttons={[{ label: 'OK', primary: true, autoFocus: true }]}
+        >
+          <div className="space-y-1">
+            <div><span className="text-[#666] inline-block w-24">Name:</span> {propertiesItem.label}</div>
+            <div>
+              <span className="text-[#666] inline-block w-24">Type:</span>{' '}
+              {propertiesItem.kind === 'app'
+                ? 'Application shortcut'
+                : propertiesItem.kind === 'recycle'
+                  ? 'System folder'
+                  : propertiesItem.kind === 'folder'
+                    ? 'File folder'
+                    : 'Text document'}
+            </div>
+            <div><span className="text-[#666] inline-block w-24">Location:</span> Desktop</div>
+            {propertiesItem.windowId && (
+              <div><span className="text-[#666] inline-block w-24">Target:</span> {windowTitles[propertiesItem.windowId]}</div>
+            )}
+            {propertiesItem.createdAt && (
+              <div>
+                <span className="text-[#666] inline-block w-24">Created:</span>{' '}
+                {new Date(propertiesItem.createdAt).toLocaleString()}
+              </div>
+            )}
+            <div><span className="text-[#666] inline-block w-24">Size:</span> —</div>
+          </div>
+        </XPDialog>
+      )}
+
+      {/* ── Delete confirmation ── */}
+      {deleteItem && (
+        <XPDialog
+          title="Confirm File Delete"
+          icon="🗑️"
+          onClose={() => setDeleteItem(null)}
+          buttons={[
+            { label: 'Yes', onClick: () => { removeCustomDesktopItem(deleteItem.id); setDeleteItem(null); } },
+            { label: 'No', primary: true, autoFocus: true, onClick: () => setDeleteItem(null) },
+          ]}
+        >
+          Are you sure you want to delete <strong>{deleteItem.label}</strong>? This item will be removed from the desktop.
+        </XPDialog>
+      )}
+
+      {/* ── Empty folder dialog ── */}
+      {folderDialog && (
+        <XPDialog
+          title={folderDialog.label}
+          icon="📁"
+          onClose={() => setFolderDialog(null)}
+          buttons={[{ label: 'OK', primary: true, autoFocus: true }]}
+        >
+          This folder is empty.
+        </XPDialog>
+      )}
     </div>
   );
 }

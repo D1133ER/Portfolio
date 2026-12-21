@@ -6,6 +6,7 @@ import XPWindow from '../XPWindow';
 import { useWindows } from '@/context/WindowContext';
 import { useTheme, THEMES, type ThemeId } from '@/context/ThemeContext';
 import { getMuted, setMuted, playClick, playWindowOpen } from '@/utils/sounds';
+import { ls, STORAGE_KEYS } from '@/utils/storage';
 
 // ── Panel registry ────────────────────────────────────────────────────────────
 type PanelId =
@@ -257,9 +258,25 @@ function PanelSecurity() {
 }
 
 function PanelScreenSaver() {
+  const [waitMs, setWaitMs] = useState<number>(() => ls.get<number>(STORAGE_KEYS.SCREENSAVER_WAIT, 60000));
+  const options = [
+    { label: '1 minute',    value: 60000 },
+    { label: '2 minutes',   value: 120000 },
+    { label: '5 minutes',   value: 300000 },
+    { label: '10 minutes',  value: 600000 },
+    { label: '15 minutes',  value: 900000 },
+    { label: 'Never',       value: 0 },
+  ];
+  const chooseWait = (value: number) => {
+    setWaitMs(value);
+    ls.set(STORAGE_KEYS.SCREENSAVER_WAIT, value);
+  };
+  const waitLabel = options.find((o) => o.value === waitMs)?.label ?? `${Math.round(waitMs / 1000)} seconds`;
   return (
     <div className="space-y-3 text-[12px]">
-      <p className="text-[#555]">Screen saver settings. The screensaver activates after 60 seconds of inactivity.</p>
+      <p className="text-[#555]">
+        Screen saver settings. The screensaver activates after {waitMs === 0 ? 'inactivity is disabled.' : `${waitLabel} of inactivity.`}
+      </p>
       <div className="border border-[#b8b5a8] p-3 text-center" style={{ background: '#000', borderRadius: 2 }}>
         <div className="text-green-400 font-mono text-[13px] leading-relaxed">
           <div>{'> NISCHAL_OS v2026 ACTIVE'}</div>
@@ -268,12 +285,44 @@ function PanelScreenSaver() {
         </div>
       </div>
       <div className="flex gap-2">
-        {[['Screen Saver', 'Matrix Rain'], ['Wait', '60 seconds'], ['On resume', 'Show desktop']].map(([k, v]) => (
-          <div key={k} className="flex-1 border border-[#b8b5a8] p-2" style={{ background: '#ece9d8' }}>
-            <div className="text-[12px] text-[#777]">{k}</div>
-            <div className="font-bold text-[12px] text-[#0a246a]">{v}</div>
-          </div>
-        ))}
+        <div className="flex-1 border border-[#b8b5a8] p-2" style={{ background: '#ece9d8' }}>
+          <div className="text-[12px] text-[#777]">Screen Saver</div>
+          <div className="font-bold text-[12px] text-[#0a246a]">Matrix Rain</div>
+        </div>
+        <div className="flex-1 border border-[#b8b5a8] p-2" style={{ background: '#ece9d8' }}>
+          <div className="text-[12px] text-[#777]">On resume</div>
+          <div className="font-bold text-[12px] text-[#0a246a]">Show desktop</div>
+        </div>
+      </div>
+      <div className="border border-[#b8b5a8] p-3" style={{ background: '#ece9d8' }}>
+        <label className="block text-[12px] font-bold text-[#0a246a] mb-1" htmlFor="cp-screensaver-wait">Wait:</label>
+        <select
+          id="cp-screensaver-wait"
+          value={waitMs}
+          onChange={(e) => chooseWait(Number(e.target.value))}
+          className="text-[12px] px-2 py-1 border border-[#7f9db9] bg-white w-full max-w-[220px]"
+        >
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>{o.label}</option>
+          ))}
+        </select>
+        <div className="flex flex-wrap gap-2 mt-3">
+          <button
+            onClick={() => window.dispatchEvent(new Event('xp:screensaver-start'))}
+            className="text-[12px] px-3 py-1 border border-[#888] hover:bg-[#d4d0c8]"
+            style={{ background: 'linear-gradient(180deg,#ece9d8 0%,#d4d0c8 100%)' }}
+          >
+            ▶ Preview
+          </button>
+          <button
+            onClick={() => chooseWait(60000)}
+            className="text-[12px] px-3 py-1 border border-[#888] hover:bg-[#d4d0c8]"
+            style={{ background: 'linear-gradient(180deg,#ece9d8 0%,#d4d0c8 100%)' }}
+          >
+            ↺ Reset to 1 minute
+          </button>
+        </div>
+        <p className="text-[12px] text-[#666] mt-2">Wait: {waitLabel} · saved to this browser</p>
       </div>
     </div>
   );

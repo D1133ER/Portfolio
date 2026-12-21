@@ -15,10 +15,18 @@ export const STORAGE_KEYS = {
   MINES_BEST_TIMES: 'nischal-mines-times',
   THEME:            'nischal-xp-theme',
   ONBOARDING_DONE:  'nischal-onboarding-v1',  // versioned so future tours can re-show
+  DESKTOP_LAYOUT:   'nischal-desktop-layout', // icon positions + arrange/grid preferences
+  DESKTOP_ITEMS:    'nischal-desktop-items',  // user-created desktop documents/folders
+  RECENT_APPS:      'nischal-recent-apps',
+  TASKBAR_GROUP:    'nischal-taskbar-group',
+  MEDIA_VOLUME:     'nischal-media-volume',
+  SCREENSAVER_WAIT: 'nischal-screensaver-wait', // ms; 0 disables idle activation
+  NOTEPAD_DOC:      'nischal-notepad-doc',    // autosaved Notepad document + filename
   // sessionStorage (cleared on tab close)
   WINDOWS_STATE:    'nischal-portfolio-windows',
   HAS_VISITED:      'nischal-portfolio-visited',
   SW_RELOADED:      'nischal-portfolio-sw-reloaded',
+  BALLOONS_SHOWN:   'nischal-portfolio-balloons-shown',
 } as const;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -62,6 +70,9 @@ export const ss = {
   set<T>(key: string, value: T): void {
     if (typeof window === 'undefined') return;
     safeWrite(sessionStorage, key, value);
+  },
+  remove(key: string): void {
+    try { sessionStorage.removeItem(key); } catch { /* ignore */ }
   },
 };
 

@@ -9,12 +9,22 @@ import { useTheme, THEMES, type ThemeId } from '@/context/ThemeContext';
 import { devQuotes } from '@/data/portfolio';
 
 import { playStartupChime, playSuccess } from '@/utils/sounds';
-import DesktopIcons, { type IconSortMode } from './DesktopIcons';
+import DesktopIcons from './DesktopIcons';
 import Taskbar from './Taskbar';
 import BalloonNotification from './BalloonNotification';
 import Screensaver from './Screensaver';
 import AltTabSwitcher from './AltTabSwitcher';
 import MobileNav from './MobileNav';
+import XPContextMenu, { type XPContextMenuItem } from './XPContextMenu';
+import {
+  addCustomDesktopItem,
+  getDesktopLayout,
+  saveDesktopLayout,
+  snapToGrid,
+  type DesktopLayout,
+  type DesktopPoint,
+  type DesktopSortMode,
+} from '@/utils/desktop';
 
 // Lazy-load window components — only mounted on first open
 const AboutWindow       = dynamic(() => import('./windows/AboutWindow'),       { ssr: false });
@@ -190,13 +200,16 @@ const QuoteCarousel = memo(function QuoteCarousel() {
 
 interface DesktopProps {
   onLogOff: () => void;
+  onShutdown: () => void;
+  onRestart: () => void;
 }
 
-export default function Desktop({ onLogOff }: DesktopProps) {
-  const { openWindow, closeWindow, minimizeAllWindows, windows } = useWindows();
+export default function Desktop({ onLogOff, onShutdown, onRestart }: DesktopProps) {
+  const { openWindow, closeWindow, toggleShowDesktop, closeAllWindows, windows } = useWindows();
   const { themeId, setTheme } = useTheme();
   const [ctxMenu, setCtxMenu] = useState<CtxMenu>(null);
-  const [sortMode, setSortMode] = useState<IconSortMode>(null);
+  const [layout, setLayout] = useState<DesktopLayout>(() => getDesktopLayout());
+  const [refreshKey, setRefreshKey] = useState(0);
   const [onboardingStep, setOnboardingStep] = useState<number | null>(null);
   const [wallpaper, setWallpaper] = useState<WallpaperId>(() => {
     const saved = ls.get<string>(STORAGE_KEYS.WALLPAPER, 'bliss') as WallpaperId;
@@ -288,6 +301,29 @@ export default function Desktop({ onLogOff }: DesktopProps) {
     return () => window.cancelAnimationFrame(frame);
   }, [windows]);
 
+  // ── Desktop layout (shared with DesktopIcons) ─────────────────────────────
+  useEffect(() => {
+    const sync = () => setLayout(getDesktopLayout());
+    window.addEventListener('xp:desktop-layout', sync);
+    return () => window.removeEventListener('xp:desktop-layout', sync);
+  }, []);
+
+  const updateLayout = useCallback((patch: Partial<DesktopLayout>) => {
+    const next = { ...getDesktopLayout(), ...patch };
+    saveDesktopLayout(next, false);
+    setLayout(next);
+  }, []);
+
+  const setDesktopSort = useCallback((sortMode: DesktopSortMode) => {
+    // Sorting rearranges icons, so manual free-form positions are cleared.
+    updateLayout({ sortMode, autoArrange: false, positions: {} });
+  }, [updateLayout]);
+
+  const refreshDesktop = useCallback(() => {
+    setLayout(getDesktopLayout());
+    setRefreshKey((k) => k + 1);
+  }, []);
+
   // ── Konami code easter egg ────────────────────────────────────────────────
   const konamiBuffer = useRef<string[]>([]);
   const [showKonami, setShowKonami] = useState(false);
@@ -336,6 +372,11 @@ export default function Desktop({ onLogOff }: DesktopProps) {
     };
     const handler = (ev: KeyboardEvent) => {
       if (ev.ctrlKey && ev.altKey) {
+        if (ev.key === 'Delete') {
+          ev.preventDefault();
+          openWindow('taskmanager');
+          return;
+        }
         const id = map[ev.key.toLowerCase()];
         if (id) { ev.preventDefault(); openWindow(id); }
         return;
@@ -349,15 +390,20 @@ export default function Desktop({ onLogOff }: DesktopProps) {
         if (active) closeWindow(active.id);
         return;
       }
-      // Ctrl+D — show desktop (minimize all)
+      // Ctrl+D — Show Desktop toggle (minimize all / restore)
       if (ev.ctrlKey && ev.key === 'd') {
         ev.preventDefault();
-        minimizeAllWindows();
+        toggleShowDesktop();
       }
-      // Ctrl+Alt+Delete — Task Manager
-      if (ev.ctrlKey && ev.altKey && ev.key === 'Delete') {
-        ev.preventDefault();
-        openWindow('taskmanager');
+      // F5 — refresh desktop (re-read layout/items without reloading the page)
+      if (ev.key === 'F5') {
+        const target = ev.target as HTMLElement | null;
+        const typing = Boolean(target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable));
+        if (!typing) {
+          ev.preventDefault();
+          refreshDesktop();
+          return;
+        }
       }
       // Konami code sequence tracker
       konamiBuffer.current = [...konamiBuffer.current, ev.key].slice(-10);
@@ -369,7 +415,19 @@ export default function Desktop({ onLogOff }: DesktopProps) {
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [openWindow, closeWindow, minimizeAllWindows, windows]);
+  }, [openWindow, closeWindow, toggleShowDesktop, refreshDesktop, windows]);
+
+  // Command Prompt / shell power requests (logoff, shutdown, restart)
+  useEffect(() => {
+    const onPowerRequest = (ev: Event) => {
+      const mode = (ev as CustomEvent<string>).detail;
+      if (mode === 'logoff') { closeAllWindows(); onLogOff(); }
+      else if (mode === 'shutdown') { closeAllWindows(); onShutdown(); }
+      else if (mode === 'restart') { closeAllWindows(); onRestart(); }
+    };
+    window.addEventListener('xp:power-request', onPowerRequest);
+    return () => window.removeEventListener('xp:power-request', onPowerRequest);
+  }, [closeAllWindows, onLogOff, onShutdown, onRestart]);
 
   const handleContextMenu = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -378,18 +436,64 @@ export default function Desktop({ onLogOff }: DesktopProps) {
 
   const closeCtx = useCallback(() => setCtxMenu(null), []);
 
-  const ctxItems = [
-    { label: 'Arrange Icons By Name',   action: () => { closeCtx(); setSortMode('name'); } },
-    { label: 'Arrange Icons By Type',   action: () => { closeCtx(); setSortMode('type'); } },
-    { label: 'Auto Arrange',            action: () => { closeCtx(); setSortMode(null); } },
-    { label: 'Refresh',               action: () => { closeCtx(); window.location.reload(); } },
-    null,
-    { label: 'Open Shortcuts',        action: () => { closeCtx(); openWindow('shortcuts'); } },
-    { label: 'Open Terminal',          action: () => { closeCtx(); openWindow('terminal'); } },
-    { label: 'Open Task Manager',     action: () => { closeCtx(); openWindow('taskmanager'); } },
-    null,
-    { label: 'Personalize…',          action: () => { closeCtx(); openWallpaperPicker(); } },
-    { label: 'Properties',            action: () => { closeCtx(); openWindow('about'); } },
+  const alignToGrid = useCallback(() => {
+    const current = getDesktopLayout();
+    const positions: Record<string, DesktopPoint> = {};
+    Object.entries(current.positions).forEach(([id, point]) => {
+      positions[id] = snapToGrid(point);
+    });
+    updateLayout({ positions, alignGrid: true, autoArrange: false });
+  }, [updateLayout]);
+
+  const ctxItems: XPContextMenuItem[] = [
+    {
+      icon: '📐',
+      label: 'Arrange Icons By',
+      submenu: [
+        { label: 'Name', checked: layout.sortMode === 'name', action: () => setDesktopSort('name') },
+        { label: 'Type', checked: layout.sortMode === 'type', action: () => setDesktopSort('type') },
+        { separator: true },
+        {
+          label: 'Auto Arrange',
+          checked: layout.autoArrange,
+          action: () => updateLayout({
+            autoArrange: !layout.autoArrange,
+            ...(layout.autoArrange ? {} : { positions: {} }),
+          }),
+        },
+        { label: 'Align to Grid', checked: layout.alignGrid, action: alignToGrid },
+      ],
+    },
+    { icon: '🔄', label: 'Refresh', shortcut: 'F5', action: refreshDesktop },
+    { separator: true },
+    {
+      icon: '✨',
+      label: 'New',
+      submenu: [
+        {
+          icon: '📁',
+          label: 'Folder',
+          action: () => { addCustomDesktopItem('folder'); refreshDesktop(); },
+        },
+        {
+          icon: '📄',
+          label: 'Text Document',
+          action: () => { addCustomDesktopItem('text'); refreshDesktop(); },
+        },
+      ],
+    },
+    { separator: true },
+    { icon: '🖥️', label: 'Open Terminal', action: () => openWindow('terminal') },
+    { icon: '⌨️', label: 'Open Shortcuts', action: () => openWindow('shortcuts') },
+    { icon: '📊', label: 'Open Task Manager', action: () => openWindow('taskmanager') },
+    { separator: true },
+    {
+      icon: '🌀',
+      label: 'Start Screensaver',
+      action: () => window.dispatchEvent(new Event('xp:screensaver-start')),
+    },
+    { icon: '🎨', label: 'Personalize…', action: () => { setPersonalizeTab('appearance'); openWallpaperPicker(); } },
+    { icon: 'ℹ️', label: 'Properties', action: () => openWindow('about') },
   ];
 
   return (
@@ -448,7 +552,7 @@ export default function Desktop({ onLogOff }: DesktopProps) {
         </div>
       )}
 
-      <DesktopIcons sortMode={sortMode} />
+      <DesktopIcons refreshKey={refreshKey} />
 
       {/* ── Windows (lazy-mounted on first open) ── */}
       {mountedWindows.has('about') && <AboutWindow />}
@@ -477,7 +581,11 @@ export default function Desktop({ onLogOff }: DesktopProps) {
 
       {!selectedWallpaper.hideSceneDecor && <QuoteCarousel />}
 
-      <Taskbar onLogOff={onLogOff} />
+      <Taskbar
+        onLogOff={() => { closeAllWindows(); onLogOff(); }}
+        onShutdown={() => { closeAllWindows(); onShutdown(); }}
+        onRestart={() => { closeAllWindows(); onRestart(); }}
+      />
       <MobileNav />
       <BalloonNotification />
       <Screensaver />
@@ -665,38 +773,13 @@ export default function Desktop({ onLogOff }: DesktopProps) {
       {/* ── Right-click context menu ── */}
       <AnimatePresence>
         {ctxMenu && (
-          <>
-            {/* invisible backdrop to close on click-away */}
-            <div className="absolute inset-0 z-[90]" onClick={closeCtx} onContextMenu={(e) => { e.preventDefault(); closeCtx(); }} />
-            <motion.div
-              className="absolute z-[91] min-w-[168px]"
-              style={{
-                left: Math.min(ctxMenu.x, window.innerWidth  - 175),
-                top:  Math.min(ctxMenu.y, window.innerHeight - 250),
-                background: '#ece9d8',
-                border: '1px solid #888',
-                boxShadow: '3px 3px 10px rgba(0,0,0,0.45)',
-              }}
-              initial={{ opacity: 0, scale: 0.92, y: -4 }}
-              animate={{ opacity: 1, scale: 1,    y: 0 }}
-              exit={{    opacity: 0, scale: 0.92, y: -4 }}
-              transition={{ duration: 0.1 }}
-            >
-              {ctxItems.map((item, i) =>
-                item === null ? (
-                  <div key={i} className="h-px bg-[#b0ada0] mx-1 my-0.5" />
-                ) : (
-                  <div
-                    key={i}
-                    className="px-3 py-1 text-[13px] cursor-pointer hover:bg-[#316ac5] hover:text-white"
-                    onClick={(e) => { e.stopPropagation(); item.action(); }}
-                  >
-                    {item.label}
-                  </div>
-                )
-              )}
-            </motion.div>
-          </>
+          <XPContextMenu
+            x={ctxMenu.x}
+            y={ctxMenu.y}
+            items={ctxItems}
+            onClose={closeCtx}
+            zIndex={110}
+          />
         )}
       </AnimatePresence>
 

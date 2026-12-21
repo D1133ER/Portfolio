@@ -7,10 +7,14 @@ import { WindowId } from '@/types';
 import { playWindowOpen, playWindowClose, playClick } from '@/utils/sounds';
 import ErrorBoundary from './ErrorBoundary';
 
+export type WindowMenuEntry = { label: string; action?: () => void; disabled?: boolean; shortcut?: string } | '---';
+
 interface XPWindowProps {
   id: WindowId;
   children: ReactNode;
   menuItems?: string[];
+  /** Per-window menu entries keyed by menu label (overrides the generic menus). */
+  menus?: Record<string, WindowMenuEntry[]>;
   statusText?: string;
   toolbar?: ReactNode;
   /** Remove default padding so child can own its own layout */
@@ -20,7 +24,8 @@ interface XPWindowProps {
 export default function XPWindow({
   id,
   children,
-  menuItems = ['File', 'Edit', 'View', 'Help'],
+  menuItems = ['File', 'Help'],
+  menus,
   statusText,
   toolbar,
   noPadding = false,
@@ -55,6 +60,8 @@ export default function XPWindow({
   const lastTapRef = useRef<number>(0);
   // System menu (title-bar right-click / icon click)
   const [sysMenu, setSysMenu] = useState<{ x: number; y: number } | null>(null);
+  // Keyboard Move / Size mode from the system menu
+  const [transformMode, setTransformMode] = useState<'move' | 'size' | null>(null);
   // Menu bar dropdown
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const menuBarRef = useRef<HTMLDivElement>(null);
@@ -67,6 +74,37 @@ export default function XPWindow({
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, [menuOpen]);
+
+  // Keyboard Move / Size mode (arrow keys nudge, Shift = larger step, Enter/Esc finishes)
+  useEffect(() => {
+    if (!transformMode || !win) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Enter') {
+        e.preventDefault();
+        setTransformMode(null);
+        return;
+      }
+      const step = e.shiftKey ? 48 : 16;
+      let dx = 0;
+      let dy = 0;
+      if (e.key === 'ArrowLeft')  dx = -step;
+      if (e.key === 'ArrowRight') dx =  step;
+      if (e.key === 'ArrowUp')    dy = -step;
+      if (e.key === 'ArrowDown')  dy =  step;
+      if (dx === 0 && dy === 0) return;
+      e.preventDefault();
+      if (transformMode === 'move') {
+        moveWindow(id, { x: Math.max(0, win.position.x + dx), y: Math.max(0, win.position.y + dy) });
+      } else {
+        resizePositionWindow(id, win.position, {
+          width: Math.max(260, win.size.width + dx),
+          height: Math.max(160, win.size.height + dy),
+        });
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [transformMode, win, id, moveWindow, resizePositionWindow]);
 
   if (!win || !win.isOpen) return null;
 
@@ -161,8 +199,8 @@ export default function XPWindow({
 
   const sysMenuItems: { label: string; action: () => void; disabled?: boolean }[] = [
     { label: 'Restore',  action: () => { restoreWindow(id);  setSysMenu(null); }, disabled: !win.isMinimized && !win.isMaximized },
-    { label: 'Move',     action: () => { setSysMenu(null); },                    disabled: win.isMaximized },
-    { label: 'Size',     action: () => { setSysMenu(null); },                    disabled: win.isMaximized },
+    { label: 'Move',     action: () => { setSysMenu(null); setTransformMode('move'); }, disabled: win.isMaximized },
+    { label: 'Size',     action: () => { setSysMenu(null); setTransformMode('size'); }, disabled: win.isMaximized },
     { label: 'Minimize', action: () => { minimizeWindow(id); setSysMenu(null); }, disabled: win.isMinimized },
     { label: 'Maximize', action: () => { maximizeWindow(id); setSysMenu(null); }, disabled: win.isMaximized },
     { label: '──', action: () => {}, disabled: true },
@@ -170,22 +208,21 @@ export default function XPWindow({
   ];
 
   // ── Menu bar dropdown definitions ────────────────────────────────────────────
-  type MenuEntry = { label: string; action: () => void; disabled?: boolean } | '---';
-  const menuDropdowns: Record<string, MenuEntry[]> = {
+  const menuDropdowns: Record<string, WindowMenuEntry[]> = {
     File: [
       { label: 'Close', action: () => { playWindowClose(); closeWindow(id); setMenuOpen(null); } },
     ],
     Edit: [
-      { label: 'Select All', action: () => setMenuOpen(null), disabled: true },
+      { label: 'Select All', action: () => { window.dispatchEvent(new Event('xp:select-all')); setMenuOpen(null); } },
     ],
     View: [
-      { label: 'Refresh', action: () => { setMenuOpen(null); window.location.reload(); } },
+      { label: 'Refresh', action: () => { setMenuOpen(null); window.dispatchEvent(new Event('xp:refresh')); } },
     ],
     Favorites: [
       { label: 'Add to Favorites', action: () => setMenuOpen(null), disabled: true },
     ],
     Tools: [
-      { label: 'Internet Options', action: () => setMenuOpen(null), disabled: true },
+      { label: 'Internet Options', action: () => { openWindow('controlpanel'); setMenuOpen(null); } },
     ],
     Help: [
       { label: 'Keyboard Shortcuts', action: () => { openWindow('shortcuts'); setMenuOpen(null); } },
@@ -346,7 +383,7 @@ export default function XPWindow({
       >
         {menuItems.map((item) => {
           const isOpen = menuOpen === item;
-          const entries: MenuEntry[] = menuDropdowns[item] ?? [];
+          const entries: WindowMenuEntry[] = menus?.[item] ?? menuDropdowns[item] ?? [];
           return (
             <div key={item} className="relative">
               <motion.span
@@ -382,14 +419,15 @@ export default function XPWindow({
                       ) : (
                         <div
                           key={idx}
-                          className={`px-4 py-[3px] text-[13px] whitespace-nowrap ${
+                          className={`px-4 py-[3px] text-[13px] whitespace-nowrap flex items-center justify-between gap-6 ${
                             entry.disabled
                               ? 'text-[#aaa] cursor-default'
                               : 'cursor-pointer hover:bg-[#316ac5] hover:text-white'
                           }`}
-                          onClick={() => { if (!entry.disabled) { playClick(); entry.action(); } }}
+                          onClick={() => { if (!entry.disabled) { playClick(); entry.action?.(); setMenuOpen(null); } }}
                         >
-                          {entry.label}
+                          <span>{entry.label}</span>
+                          {entry.shortcut && <span className="text-[12px] opacity-60 ml-4">{entry.shortcut}</span>}
                         </div>
                       )
                     )}
@@ -419,6 +457,20 @@ export default function XPWindow({
               {part.trim()}
             </span>
           ))}
+        </div>
+      )}
+
+      {transformMode && (
+        <div
+          className="absolute bottom-[30px] left-1/2 -translate-x-1/2 z-[300] px-3 py-1 text-[12px] whitespace-nowrap"
+          style={{
+            background: '#ffffe1',
+            border: '1px solid #888',
+            boxShadow: '2px 2px 8px rgba(0,0,0,0.35)',
+            fontFamily: 'Tahoma, sans-serif',
+          }}
+        >
+          {transformMode === 'move' ? 'Move' : 'Size'}: arrow keys move·resize (Shift = larger step) — Enter to finish
         </div>
       )}
 

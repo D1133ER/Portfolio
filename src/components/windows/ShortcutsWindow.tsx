@@ -32,13 +32,14 @@ const SHORTCUTS: Record<Section, { keys: string[]; action: string; windowId?: Wi
     { keys: ['Ctrl', 'Alt', 'K'], action: 'Open This Shortcuts Window', windowId: 'shortcuts' },
   ],
   Desktop: [
-    { keys: ['Ctrl', 'D'],          action: 'Show Desktop (minimize all)' },
+    { keys: ['Ctrl', 'D'],          action: 'Show Desktop (toggle minimize all)' },
     { keys: ['Ctrl', 'Alt', 'Delete'], action: 'Open Task Manager', windowId: 'taskmanager' },
     { keys: ['Ctrl', 'Esc'],        action: 'Open / close Start Menu' },
+    { keys: ['F5'],                 action: 'Refresh desktop icons' },
     { keys: ['↑', '↑', '↓', '↓', '←', '→', '←', '→', 'b', 'a'], action: 'Secret Konami Code easter egg' },
   ],
   CMD: [
-    { keys: ['Tab'],        action: 'Autocomplete command' },
+    { keys: ['Tab'],        action: 'Autocomplete command or file name' },
     { keys: ['↑'],          action: 'Previous command in history' },
     { keys: ['↓'],          action: 'Next command in history' },
     { keys: ['Enter'],      action: 'Execute command' },

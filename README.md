@@ -18,6 +18,7 @@ Live site: [nischalbhandari9825.com.np](https://nischalbhandari9825.com.np)
 - **Desktop extras** — onboarding tips, screensaver, Konami code easter egg, sound effects with mute toggle, mobile nav / FAB
 - **Accessibility & polish** — larger readable font scale, keyboard shortcuts, focus-visible rings, reduced-motion support, touch-friendly targets
 - **Quality gates** — ESLint, TypeScript strict typecheck, production build, and Playwright smoke tests in GitHub Actions
+- **Shell enhancements** — desktop icon multi-select with drag-to-rearrange, auto-arrange, Align to Grid; My Computer virtual filesystem with folder navigation, breadcrumb address bar, history back/forward/up; context menus with Refresh, Properties, New, Sort; Paint tools (pencil, brush, eraser, line, rect, ellipse, fill, spray, picker, text) with undo/redo; Notepad with full menus, find/replace, word wrap, font sizes, autosave; Internet Explorer with tab history, favorites, quick links; Media Player with playlist, volume persistence, visualizer modes; expanded Command Prompt with filesystem commands; taskbar grouping with middle-click close and right-click context menus; power sequence (shutdown/logoff/restart with safe-to-turn-off screen); balloon tips and screensaver triggers.
 
 ## Included Windows (23)
 

@@ -2,8 +2,16 @@
 
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect, useRef } from 'react';
+import { ls, STORAGE_KEYS } from '@/utils/storage';
 
-const IDLE_MS = 60_000; // 1 minute of no interaction
+const DEFAULT_IDLE_MS = 60_000; // 1 minute of no interaction
+
+function readIdleMs(): number {
+  const saved = ls.get<number>(STORAGE_KEYS.SCREENSAVER_WAIT, DEFAULT_IDLE_MS);
+  return typeof saved === 'number' && Number.isFinite(saved) && saved >= 0
+    ? saved
+    : DEFAULT_IDLE_MS;
+}
 
 // ── Matrix rain canvas ────────────────────────────────────────────────────────
 function MatrixRain({ canvasRef }: { canvasRef: React.RefObject<HTMLCanvasElement | null> }) {
@@ -241,29 +249,40 @@ export default function Screensaver() {
   const activeRef = useRef(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
+  const activate = () => {
+    activeRef.current = true;
+    setActive(true);
+  };
+
   const resetIdle = () => {
     if (activeRef.current) {
       activeRef.current = false;
       setActive(false);
     }
     clearTimeout(idleRef.current);
-    idleRef.current = setTimeout(() => {
-      activeRef.current = true;
-      setActive(true);
-    }, IDLE_MS);
+    const wait = readIdleMs();
+    if (wait > 0) {
+      idleRef.current = setTimeout(activate, wait);
+    }
   };
 
   useEffect(() => {
     const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'] as const;
     events.forEach((e) => window.addEventListener(e, resetIdle, { passive: true }));
-    idleRef.current = setTimeout(() => {
+    const startNow = () => {
+      clearTimeout(idleRef.current);
       activeRef.current = true;
       setActive(true);
-    }, IDLE_MS);
+    };
+    window.addEventListener('xp:screensaver-start', startNow);
+    const wait = readIdleMs();
+    if (wait > 0) idleRef.current = setTimeout(startNow, wait);
     return () => {
       events.forEach((e) => window.removeEventListener(e, resetIdle));
+      window.removeEventListener('xp:screensaver-start', startNow);
       clearTimeout(idleRef.current);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

@@ -5,12 +5,13 @@ import { AnimatePresence } from 'framer-motion';
 import BootScreen from '@/components/BootScreen';
 import LoginScreen from '@/components/LoginScreen';
 import Desktop from '@/components/Desktop';
+import PowerScreen from '@/components/PowerScreen';
 import { WindowProvider } from '@/context/WindowContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 
 import { ss, STORAGE_KEYS } from '@/utils/storage';
 
-type Phase = 'boot' | 'login' | 'desktop';
+type Phase = 'boot' | 'login' | 'desktop' | 'logoff' | 'shutdown' | 'restart';
 
 const subscribeNoop = () => () => {};
 
@@ -34,8 +35,19 @@ export default function Home() {
     ss.set(STORAGE_KEYS.HAS_VISITED, '1');
     setPhase('login');
   }, []);
-  const handleLogin   = useCallback(() => setPhase('desktop'), []);
-  const handleLogOff  = useCallback(() => setPhase('login'), []);
+  const handleLogin    = useCallback(() => setPhase('desktop'), []);
+  const handleLogOff   = useCallback(() => setPhase('logoff'), []);
+  const handleShutdown = useCallback(() => setPhase('shutdown'), []);
+  const handleRestart  = useCallback(() => setPhase('restart'), []);
+  const handleLoginAgain = useCallback(() => {
+    ss.remove(STORAGE_KEYS.WINDOWS_STATE);
+    setPhase('login');
+  }, []);
+  const handlePowerOn = useCallback(() => {
+    ss.remove(STORAGE_KEYS.WINDOWS_STATE);
+    ss.remove(STORAGE_KEYS.BALLOONS_SHOWN);
+    setPhase('boot');
+  }, []);
 
   return (
     <ThemeProvider>
@@ -44,7 +56,21 @@ export default function Home() {
         <AnimatePresence mode="wait">
           {currentPhase === 'boot' && <BootScreen key="boot" onComplete={handleBootComplete} />}
           {currentPhase === 'login' && <LoginScreen key="login" onLogin={handleLogin} />}
-          {currentPhase === 'desktop' && <Desktop key="desktop" onLogOff={handleLogOff} />}
+          {currentPhase === 'desktop' && (
+            <Desktop
+              key="desktop"
+              onLogOff={handleLogOff}
+              onShutdown={handleShutdown}
+              onRestart={handleRestart}
+            />
+          )}
+          {(currentPhase === 'logoff' || currentPhase === 'shutdown' || currentPhase === 'restart') && (
+            <PowerScreen
+              key={currentPhase}
+              mode={currentPhase}
+              onPowerOn={currentPhase === 'logoff' ? handleLoginAgain : handlePowerOn}
+            />
+          )}
         </AnimatePresence>
       </div>
       </WindowProvider>

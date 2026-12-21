@@ -1,13 +1,25 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { ss, STORAGE_KEYS } from '@/utils/storage';
 
 interface Balloon {
   id: number;
   icon: string;
   title: string;
   message: string;
+  /** Optional click target — clicking the balloon invokes this. */
+  onClick?: () => void;
+}
+
+export interface BalloonEventDetail {
+  icon?: string;
+  title: string;
+  message: string;
+  /** Auto-dismiss delay in ms (default 5000). */
+  duration?: number;
+  onClick?: () => void;
 }
 
 const SEQUENCE: Omit<Balloon, 'id'>[] = [
@@ -28,33 +40,60 @@ const SEQUENCE: Omit<Balloon, 'id'>[] = [
   },
 ];
 
+/** Fire an event-driven XP balloon from anywhere in the app. */
+export function showBalloon(detail: BalloonEventDetail) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent<BalloonEventDetail>('xp:balloon', { detail }));
+}
+
 export default function BalloonNotifications() {
   const [queue, setQueue] = useState<Balloon[]>([]);
+  const nextIdRef = useRef(1000);
+
+  const dismiss = useCallback((id: number) => {
+    setQueue((q) => q.filter((x) => x.id !== id));
+  }, []);
+
+  const push = useCallback((b: Omit<Balloon, 'id'>, duration = 5000) => {
+    const id = nextIdRef.current++;
+    const balloon: Balloon = { ...b, id };
+    setQueue((q) => [...q.slice(-2), balloon]);
+    setTimeout(() => dismiss(id), duration);
+  }, [dismiss]);
 
   useEffect(() => {
     const timers: ReturnType<typeof setTimeout>[] = [];
+    const shown = new Set<number>(ss.get<number[]>(STORAGE_KEYS.BALLOONS_SHOWN, []));
 
     SEQUENCE.forEach((b, i) => {
-      // Show each balloon at 8 s, 16 s, 24 s
+      if (shown.has(i)) return;
+      // Show each scheduled balloon at 8 s, 16 s, 24 s
       const showTimer = setTimeout(() => {
-        const balloon = { ...b, id: i };
-        setQueue((q) => [...q, balloon]);
-
-        // Auto-dismiss after 5 seconds
-        const dismissTimer = setTimeout(
-          () => setQueue((q) => q.filter((x) => x.id !== i)),
-          5000
-        );
-        timers.push(dismissTimer);
+        const seen = new Set<number>(ss.get<number[]>(STORAGE_KEYS.BALLOONS_SHOWN, []));
+        seen.add(i);
+        ss.set(STORAGE_KEYS.BALLOONS_SHOWN, [...seen]);
+        push(b, 5000);
       }, (i + 1) * 8000);
-
       timers.push(showTimer);
     });
 
-    return () => timers.forEach(clearTimeout);
-  }, []);
+    const onCustom = (ev: Event) => {
+      const detail = (ev as CustomEvent<BalloonEventDetail>).detail;
+      if (!detail?.title || !detail?.message) return;
+      push({
+        icon: detail.icon ?? '💡',
+        title: detail.title,
+        message: detail.message,
+        onClick: detail.onClick,
+      }, detail.duration ?? 5000);
+    };
+    window.addEventListener('xp:balloon', onCustom);
 
-  const dismiss = (id: number) => setQueue((q) => q.filter((x) => x.id !== id));
+    return () => {
+      timers.forEach(clearTimeout);
+      window.removeEventListener('xp:balloon', onCustom);
+    };
+  }, [push]);
 
   return (
     <div className="absolute bottom-[34px] right-3 z-[60] flex flex-col-reverse gap-2 items-end pointer-events-none">
@@ -75,6 +114,12 @@ export default function BalloonNotifications() {
                 background: '#ffffe1',
                 border: '1px solid #7f7f7f',
                 boxShadow: '2px 2px 8px rgba(0,0,0,0.38)',
+                cursor: b.onClick ? 'pointer' : 'default',
+              }}
+              onClick={() => {
+                if (!b.onClick) return;
+                b.onClick();
+                dismiss(b.id);
               }}
             >
               {/* Title row */}
@@ -88,7 +133,7 @@ export default function BalloonNotifications() {
                 </span>
                 <button
                   className="text-[13px] text-[#777] hover:text-black leading-none flex-shrink-0 cursor-pointer"
-                  onClick={() => dismiss(b.id)}
+                  onClick={(e) => { e.stopPropagation(); dismiss(b.id); }}
                   aria-label="Dismiss"
                 >
                   ✕

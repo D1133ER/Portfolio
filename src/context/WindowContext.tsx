@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useReducer, useCallback, useEffect, useRef } from 'react';
-import { ss, STORAGE_KEYS } from '@/utils/storage';
+import { ls, ss, STORAGE_KEYS } from '@/utils/storage';
 import { WindowId, WindowState } from '@/types';
 
 const defaultWindows: WindowState[] = [
@@ -20,14 +20,14 @@ const defaultWindows: WindowState[] = [
   { id: 'snippets',     title: 'Code Snippets — notepad++.exe',   icon: '📝', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 170, y: 75  }, size: { width: 580, height: 480 } },
   { id: 'shortcuts',    title: 'Keyboard Shortcuts — help.exe',   icon: '⌨️', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 220, y: 90  }, size: { width: 420, height: 420 } },
   { id: 'minesweeper',  title: 'Minesweeper',                     icon: '💣', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 240, y: 100 }, size: { width: 320, height: 400 } },
-  { id: 'notepad',      title: 'Untitled — Notepad',              icon: '🗒️', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 180, y: 80  }, size: { width: 480, height: 380 } },
+  { id: 'notepad',      title: 'Untitled — Notepad',              icon: '🗒️', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 160, y: 70  }, size: { width: 560, height: 420 } },
   { id: 'taskmanager',  title: 'Windows Task Manager',            icon: '📋', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 160, y: 70  }, size: { width: 500, height: 440 } },
-  { id: 'paint',        title: 'Untitled — Paint',                icon: '🎨', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 80,  y: 40  }, size: { width: 640, height: 520 } },
+  { id: 'paint',        title: 'Untitled — Paint',                icon: '🎨', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 70,  y: 30  }, size: { width: 720, height: 560 } },
   { id: 'calculator',   title: 'Calculator',                      icon: '🔢', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 300, y: 100 }, size: { width: 280, height: 400 } },
-  { id: 'controlpanel', title: 'Control Panel',                   icon: '⚙️', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 100, y: 50  }, size: { width: 560, height: 440 } },
-  { id: 'mycomputer',   title: 'My Computer',                     icon: '💻', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 90,  y: 45  }, size: { width: 580, height: 460 } },
-  { id: 'ie',           title: 'Internet Explorer',               icon: '🌐', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 110, y: 55  }, size: { width: 700, height: 520 } },
-  { id: 'mediaplayer',  title: 'Windows Media Player',            icon: '▶️', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 130, y: 60  }, size: { width: 580, height: 420 } },
+  { id: 'controlpanel', title: 'Control Panel',                   icon: '⚙️', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 100, y: 50  }, size: { width: 580, height: 460 } },
+  { id: 'mycomputer',   title: 'My Computer',                     icon: '💻', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 80,  y: 40  }, size: { width: 740, height: 520 } },
+  { id: 'ie',           title: 'Internet Explorer',               icon: '🌐', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 90,  y: 45  }, size: { width: 760, height: 560 } },
+  { id: 'mediaplayer',  title: 'Windows Media Player',            icon: '▶️', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, position: { x: 110, y: 55  }, size: { width: 640, height: 460 } },
 ];
 
 type Action =
@@ -42,6 +42,7 @@ type Action =
   | { type: 'RESIZE_POSITION'; id: WindowId; position: { x: number; y: number }; size: { width: number; height: number } }
   | { type: 'MINIMIZE_ALL' }
   | { type: 'CLOSE_ALL' }
+  | { type: 'RESTORE_MANY'; ids: WindowId[] }
   | { type: 'HYDRATE'; state: WindowState[] };
 
 let zCounter = 10;
@@ -115,6 +116,17 @@ function reducer(state: WindowState[], action: Action): WindowState[] {
       return state.map((w) => (w.isOpen ? { ...w, isMinimized: true } : w));
     case 'CLOSE_ALL':
       return state.map((w) => ({ ...w, isOpen: false, isMinimized: false, isMaximized: false }));
+    case 'RESTORE_MANY': {
+      const ids = new Set(action.ids);
+      let nextZ = zCounter;
+      const next = state.map((w) => {
+        if (!ids.has(w.id) || !w.isOpen) return w;
+        nextZ += 1;
+        return { ...w, isMinimized: false, zIndex: nextZ };
+      });
+      zCounter = nextZ;
+      return next;
+    }
     case 'HYDRATE':
       return action.state;
     default:
@@ -134,6 +146,10 @@ interface WindowContextType {
   resizeWindow:  (id: WindowId, size: { width: number; height: number }) => void;
   resizePositionWindow: (id: WindowId, position: { x: number; y: number }, size: { width: number; height: number }) => void;
   minimizeAllWindows: () => void;
+  /** Show Desktop toggle — second activation restores what the first hid. */
+  toggleShowDesktop: () => void;
+  /** Close every open window (used by Log Off / Shut Down). */
+  closeAllWindows: () => void;
   getWindow:     (id: WindowId) => WindowState | undefined;
   recycledIds:        WindowId[];
   restoreFromRecycle: (id: WindowId) => void;
@@ -146,6 +162,7 @@ export function WindowProvider({ children }: { children: React.ReactNode }) {
   const [windows, dispatch] = useReducer(reducer, defaultWindows);
   const [recycledIds, setRecycledIds] = React.useState<WindowId[]>([]);
   const windowsRef = useRef(windows);
+  const showDesktopHiddenRef = useRef<WindowId[]>([]);
 
   // Keep ref in sync with latest state (safe to read from callbacks/effects)
   useEffect(() => {
@@ -173,6 +190,10 @@ export function WindowProvider({ children }: { children: React.ReactNode }) {
   const openWindow     = useCallback((id: WindowId) => {
     dispatch({ type: 'OPEN', id });
     setRecycledIds((prev) => prev.filter((r) => r !== id));
+    const recent = ls.get<WindowId[]>(STORAGE_KEYS.RECENT_APPS, []);
+    const next = [id, ...(Array.isArray(recent) ? recent : []).filter((r) => r !== id)].slice(0, 6);
+    ls.set(STORAGE_KEYS.RECENT_APPS, next);
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('xp:recent-apps'));
   }, []);
   const closeWindow    = useCallback((id: WindowId) => {
     const isCurrentlyOpen = windowsRef.current.find((w) => w.id === id)?.isOpen ?? false;
@@ -197,6 +218,22 @@ export function WindowProvider({ children }: { children: React.ReactNode }) {
   const resizeWindow   = useCallback((id: WindowId, size: { width: number; height: number }) => dispatch({ type: 'RESIZE', id, size }), []);
   const resizePositionWindow = useCallback((id: WindowId, position: { x: number; y: number }, size: { width: number; height: number }) => dispatch({ type: 'RESIZE_POSITION', id, position, size }), []);
   const minimizeAllWindows = useCallback(() => dispatch({ type: 'MINIMIZE_ALL' }), []);
+  const toggleShowDesktop = useCallback(() => {
+    const visible = windowsRef.current.filter((w) => w.isOpen && !w.isMinimized);
+    if (visible.length > 0) {
+      showDesktopHiddenRef.current = visible.map((w) => w.id);
+      dispatch({ type: 'MINIMIZE_ALL' });
+      return;
+    }
+    const toRestore = showDesktopHiddenRef.current;
+    showDesktopHiddenRef.current = [];
+    if (toRestore.length > 0) dispatch({ type: 'RESTORE_MANY', ids: toRestore });
+  }, []);
+  const closeAllWindows = useCallback(() => {
+    dispatch({ type: 'CLOSE_ALL' });
+    showDesktopHiddenRef.current = [];
+    setRecycledIds([]);
+  }, []);
   const getWindow      = useCallback((id: WindowId) => windows.find((w) => w.id === id), [windows]);
 
   // Handle orientation change between portrait-mobile and landscape/desktop.
@@ -223,7 +260,7 @@ export function WindowProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <WindowContext.Provider value={{ windows, openWindow, closeWindow, minimizeWindow, maximizeWindow, restoreWindow, focusWindow, moveWindow, resizeWindow, resizePositionWindow, minimizeAllWindows, getWindow, recycledIds, restoreFromRecycle, emptyRecycleBin }}>
+    <WindowContext.Provider value={{ windows, openWindow, closeWindow, minimizeWindow, maximizeWindow, restoreWindow, focusWindow, moveWindow, resizeWindow, resizePositionWindow, minimizeAllWindows, toggleShowDesktop, closeAllWindows, getWindow, recycledIds, restoreFromRecycle, emptyRecycleBin }}>
       {children}
     </WindowContext.Provider>
   );

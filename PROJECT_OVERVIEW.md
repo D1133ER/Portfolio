@@ -205,8 +205,8 @@ Identity, links, education, contact API defaults, email template, terminal outpu
 
 `src/utils/storage.ts` is the single registry for storage keys plus typed helpers:
 
-- Local: `nischal-wallpaper`, `nischal-portfolio-muted`, `nischal-xp-theme`, `nischal-quiz-scores`, `nischal-mines-times`, `nischal-onboarding-v1`
-- Session: `nischal-portfolio-windows`, `nischal-portfolio-visited`, `nischal-portfolio-sw-reloaded`
+- Local: `nischal-wallpaper`, `nischal-portfolio-muted`, `nischal-xp-theme`, `nischal-quiz-scores`, `nischal-mines-times`, `nischal-onboarding-v1`, `nischal-desktop-layout`, `nischal-desktop-items`, `nischal-recent-apps`, `nischal-taskbar-group`, `nischal-media-volume`, `nischal-screensaver-wait`, `nischal-notepad-doc`
+- Session: `nischal-portfolio-windows`, `nischal-portfolio-visited`, `nischal-portfolio-sw-reloaded`, `nischal-balloon-shown`
 - Typed helpers: quiz high scores, Minesweeper best times; SSR-safe reads/writes with try/catch guards
 
 ---
@@ -229,16 +229,20 @@ Identity, links, education, contact API defaults, email template, terminal outpu
 
 ## 9. Keyboard Shortcuts
 
-Implemented in `Desktop.tsx`, `AltTabSwitcher.tsx`, `Taskbar.tsx`, and `CmdWindow.tsx`, and documented in `ShortcutsWindow.tsx`:
+Implemented in `Desktop.tsx`, `AltTabSwitcher.tsx`, `Taskbar.tsx`, `NotepadWindow.tsx`, `PaintWindow.tsx`, `MediaPlayerWindow.tsx`, and `CmdWindow.tsx`, and documented in `ShortcutsWindow.tsx`:
 
 - `Alt + Tab` / `Ctrl + Tab` — switch/cycle open windows (release Alt/Ctrl to commit)
 - `Alt + F4` — close topmost active window
-- `Ctrl + D` — minimize all (Show Desktop)
+- `Ctrl + D` — toggle Show Desktop (minimize all / restore all)
 - `Ctrl + Esc` — toggle Start menu; `Esc` closes Start menu and taskbar menu
 - `Ctrl + Alt + Delete` — open Task Manager
 - `Ctrl + Alt + A/E/S/P/C/T/Q/R/L/G/W/I/K` — open specific windows
+- Notepad: `Ctrl+Z/Y` undo/redo, `Ctrl+S` save, `Ctrl+F/H` find/replace, `Ctrl+A` select all, `F5` time/date
+- Paint: tool letter keys (P=pencil, B=brush, E=eraser, L=line, R=rect, O=ellipse, F=fill, S=spray, C=picker, T=text), `Ctrl+Z/Y` undo/redo, `Ctrl+S` save
+- Media Player: `Space` play/pause, `M` mute, `N` next track, arrow keys seek
 - Terminal: `Tab` autocomplete, `↑`/`↓` history, `Enter` run, `Ctrl + C` cancel input, `Ctrl + L` clear, `Esc` exit Matrix rain
 - Konami sequence `↑↑↓↓←→←→ba` — triggers secret overlay
+- `F5` — refresh desktop icons
 
 ---
 
