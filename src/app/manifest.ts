@@ -1,7 +1,4 @@
 import type { MetadataRoute } from 'next';
-import { profile } from '@/data/portfolio';
-
-const siteUrl = profile.siteUrl;
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -18,13 +15,13 @@ export default function manifest(): MetadataRoute.Manifest {
     categories:       ['portfolio', 'developer', 'technology'],
     icons: [
       {
-        src:     `${siteUrl}/api/icon?size=192`,
+        src:     '/api/icon?size=192',
         sizes:   '192x192',
         type:    'image/png',
         purpose: 'any',
       },
       {
-        src:     `${siteUrl}/api/icon?size=512`,
+        src:     '/api/icon?size=512',
         sizes:   '512x512',
         type:    'image/png',
         purpose: 'maskable',
@@ -32,7 +29,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     screenshots: [
       {
-        src:   `${siteUrl}/api/og`,
+        src:   '/api/og',
         sizes: '1200x630',
         type:  'image/png',
         label: 'Nischal Bhandari Portfolio — Windows XP Desktop',

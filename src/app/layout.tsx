@@ -24,6 +24,9 @@ export const metadata: Metadata = {
   authors: [{ name: "Nischal Bhandari" }],
   creator: "Nischal Bhandari",
   metadataBase: new URL(siteUrl),
+  alternates: {
+    canonical: siteUrl,
+  },
   openGraph: {
     type: "website",
     locale: "en_US",

@@ -1,15 +1,19 @@
 'use client';
 
 import { useState, useCallback, useEffect, useSyncExternalStore } from 'react';
+import dynamic from 'next/dynamic';
 import { AnimatePresence } from 'framer-motion';
 import BootScreen from '@/components/BootScreen';
 import LoginScreen from '@/components/LoginScreen';
-import Desktop from '@/components/Desktop';
-import PowerScreen from '@/components/PowerScreen';
 import { WindowProvider } from '@/context/WindowContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 
 import { ss, STORAGE_KEYS } from '@/utils/storage';
+
+// Desktop and PowerScreen are only needed after the login interaction,
+// so they are code-split to keep the initial payload small.
+const Desktop = dynamic(() => import('@/components/Desktop'), { ssr: false });
+const PowerScreen = dynamic(() => import('@/components/PowerScreen'), { ssr: false });
 
 type Phase = 'boot' | 'login' | 'desktop' | 'logoff' | 'shutdown' | 'restart';
 
