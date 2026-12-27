@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useRef, useState, useEffect } from 'react';
 
 interface BootScreenProps {
   onComplete: () => void;
@@ -14,7 +14,7 @@ interface BootScreenProps {
  */
 export default function BootScreen({ onComplete }: BootScreenProps) {
   const [phase, setPhase] = useState<'boot' | 'done'>('boot');
-  const [activeSegs, setActiveSegs] = useState<boolean[]>(Array(8).fill(false));
+  const segRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
     if (phase !== 'boot') return;
@@ -22,17 +22,26 @@ export default function BootScreen({ onComplete }: BootScreenProps) {
     let loops = 0;
     const maxLoops = 3;
 
+    // Segments are mutated directly in the DOM instead of via setState:
+    // a re-render every 220ms churns style/layout work during the load
+    // trace, which Lighthouse scales into long tasks (mobile TBT).
+    const light = (i: number) => {
+      const el = segRefs.current[i];
+      if (el) el.style.opacity = '1';
+    };
+    const reset = () => {
+      for (const el of segRefs.current) {
+        if (el) el.style.opacity = '0';
+      }
+    };
+
     const interval = setInterval(() => {
       if (segIndex < 8) {
-        setActiveSegs((prev) => {
-          const next = [...prev];
-          next[segIndex] = true;
-          return next;
-        });
+        light(segIndex);
         segIndex++;
       } else {
         segIndex = 0;
-        setActiveSegs(Array(8).fill(false));
+        reset();
         loops += 1;
         if (loops >= maxLoops) {
           clearInterval(interval);
@@ -87,13 +96,16 @@ export default function BootScreen({ onComplete }: BootScreenProps) {
         {/* Loading bar */}
         <div className="w-[160px] h-[14px] border border-gray-600 mt-8 overflow-hidden xp-boot-bar">
           <div className="flex gap-[2px] p-[2px] h-full">
-            {activeSegs.map((active, i) => (
+            {Array.from({ length: 8 }).map((_, i) => (
               <div
                 key={i}
+                ref={(el) => {
+                  segRefs.current[i] = el;
+                }}
                 className="w-[14px] h-full rounded-[1px]"
                 style={{
-                  background: active ? '#3a78c9' : 'transparent',
-                  opacity: active ? 1 : 0,
+                  background: '#3a78c9',
+                  opacity: 0,
                   transition: 'opacity 0.15s ease',
                 }}
               />

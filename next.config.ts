@@ -6,9 +6,10 @@ const nextConfig: NextConfig = {
   compress: true,
   experimental: {
     optimizePackageImports: ['framer-motion'],
-    // Inline the stylesheet into the HTML so paint doesn't wait on a
-    // render-blocking CSS request (Lighthouse: ~156ms of simulated FCP).
-    inlineCss: true,
+    // NOTE: experimental.inlineCss was tried and removed — inlining the whole
+    // stylesheet grows the HTML document ~5x (26KB -> 120KB raw), which adds
+    // parse/style long tasks under mobile CPU throttling (TBT 40ms -> 265ms)
+    // without improving FCP on either standard Lighthouse preset.
   },
   headers: async () => [
     {
