@@ -11,6 +11,7 @@ const CACHE_NAME    = 'nischal-portfolio-v3';
 const OFFLINE_URL   = '/';
 const PRECACHE      = [
   '/',
+  '/desktop?enter=1', // React app entry reached from the static shell's Log In
   '/nischal-bhandari-cv.pdf',
   '/avatar.jpg',
   '/wallpapers/gurucool-logic-imagination.webp',

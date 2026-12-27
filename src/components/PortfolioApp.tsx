@@ -14,13 +14,22 @@ import { ss, STORAGE_KEYS } from '@/utils/storage';
 const Desktop = dynamic(() => import('@/components/Desktop'), { ssr: false });
 const PowerScreen = dynamic(() => import('@/components/PowerScreen'), { ssr: false });
 
-type Phase = 'boot' | 'login' | 'desktop' | 'logoff' | 'shutdown' | 'restart';
+export type Phase = 'boot' | 'login' | 'desktop' | 'logoff' | 'shutdown' | 'restart';
+
+interface PortfolioAppProps {
+  /**
+   * Phase to start in. Used by `/desktop?enter=1`, which the static landing
+   * shell navigates to after the visitor clicks "Log In", so the React app
+   * opens straight on the desktop without replaying the boot/login screens.
+   */
+  initialPhase?: Phase;
+}
 
 const subscribeNoop = () => () => {};
 
-export default function Home() {
+export default function PortfolioApp({ initialPhase }: PortfolioAppProps) {
   // null = not yet explicitly chosen; falls back to storage/boot state
-  const [phase, setPhase] = useState<Phase | null>(null);
+  const [phase, setPhase] = useState<Phase | null>(initialPhase ?? null);
 
   const hasVisited = useSyncExternalStore(
     subscribeNoop,

@@ -2,25 +2,22 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 import PwaRegistrar from '@/components/PwaRegistrar';
-import { profile } from '@/data/portfolio';
-
-const siteUrl = profile.siteUrl;
+import {
+  siteUrl,
+  seoTitle,
+  seoDescription,
+  seoKeywords,
+  ogDescription,
+  ogSiteName,
+  twitterTitle,
+  ogImage,
+  jsonLd,
+} from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: "Nischal Bhandari — Full Stack Developer & IT Professional",
-  description:
-    "Windows XP themed portfolio of Nischal Bhandari — Full Stack Developer & IT Professional with 3+ years of experience in JavaScript, Angular, Python, Node.js and more.",
-  keywords: [
-    "Nischal Bhandari",
-    "Full Stack Developer",
-    "IT Professional",
-    "Portfolio",
-    "JavaScript",
-    "Angular",
-    "React",
-    "Node.js",
-    "Python",
-  ],
+  title: seoTitle,
+  description: seoDescription,
+  keywords: seoKeywords,
   authors: [{ name: "Nischal Bhandari" }],
   creator: "Nischal Bhandari",
   metadataBase: new URL(siteUrl),
@@ -31,25 +28,23 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: siteUrl,
-    title: "Nischal Bhandari — Full Stack Developer & IT Professional",
-    description:
-      "Windows XP themed portfolio of Nischal Bhandari — Full Stack Developer & IT Professional.",
-    siteName: "Nischal Bhandari Portfolio",
+    title: seoTitle,
+    description: ogDescription,
+    siteName: ogSiteName,
     images: [
       {
-        url: `${siteUrl}/api/og`,
+        url: ogImage,
         width: 1200,
         height: 630,
-        alt: "Nischal Bhandari — Full Stack Developer & IT Professional",
+        alt: seoTitle,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Nischal Bhandari — Full Stack Developer",
-    description:
-      "Windows XP themed portfolio of Nischal Bhandari — Full Stack Developer & IT Professional.",
-    images: [`${siteUrl}/api/og`],
+    title: twitterTitle,
+    description: ogDescription,
+    images: [ogImage],
   },
   robots: {
     index: true,
@@ -63,16 +58,6 @@ export const viewport: Viewport = {
   maximumScale: 5,
   userScalable: true,
   viewportFit: "cover",
-};
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: profile.name,
-  jobTitle: "Full Stack Developer & IT Professional",
-  url: siteUrl,
-  email: profile.email,
-  sameAs: [profile.github, profile.linkedin],
 };
 
 export default function RootLayout({

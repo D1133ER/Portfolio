@@ -11,6 +11,15 @@ const nextConfig: NextConfig = {
     // parse/style long tasks under mobile CPU throttling (TBT 40ms -> 265ms)
     // without improving FCP on either standard Lighthouse preset.
   },
+  // The landing page at `/` is a static zero-JS HTML shell (boot + login
+  // screens, inline CSS, tiny vanilla script) served by a route handler so
+  // first paint never waits on the React framework chunk. Clicking "Log In"
+  // navigates to `/desktop` (the Next.js app). See src/app/api/shell/route.ts.
+  rewrites: async () => ({
+    beforeFiles: [{ source: "/", destination: "/api/shell" }],
+    afterFiles: [],
+    fallback: [],
+  }),
   headers: async () => [
     {
       source: "/:path*",

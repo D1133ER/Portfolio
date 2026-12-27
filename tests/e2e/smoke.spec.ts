@@ -12,7 +12,8 @@ test.beforeEach(async ({ page }) => {
 test('visitor can log in, open windows, and use the Start menu shortcut', async ({ page }) => {
   await page.goto('/');
 
-  await page.getByRole('button', { name: /log in/i }).click();
+  // The bottom "Log In ▶" button (the user card is also a button, named after the user).
+  await page.getByRole('button', { name: /^Log In/ }).click();
   await expect(page.locator('.xp-taskbar')).toBeVisible();
 
   // About window auto-opens shortly after the desktop mounts — wait for its dialog.
@@ -35,6 +36,48 @@ test('visitor can log in, open windows, and use the Start menu shortcut', async 
   await expect(page.getByLabel('Search start menu')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByLabel('Search start menu')).toBeHidden();
+});
+
+test('landing page ships as a static HTML shell without framework JS', async ({ request }) => {
+  const response = await request.get('/');
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('text/html');
+  expect(response.headers()['content-security-policy']).toContain("default-src 'self'");
+  expect(response.headers()['cache-control']).toContain('s-maxage=31536000');
+
+  const html = await response.text();
+  expect(html).toContain('id="xp-login-card"');
+  expect(html).toContain('class="xp-boot"');
+  expect(html).toContain('rel="canonical"');
+  expect(html).not.toContain('/_next/static/');
+  expect(html).not.toContain('__next_f');
+});
+
+test('first-time visitor gets the boot screen with the login screen hidden', async ({ browser }) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto('/');
+
+  await expect(page.locator('.xp-boot')).toBeVisible();
+  await expect(page.locator('.xp-login')).toBeHidden();
+
+  await context.close();
+});
+
+test('returning visitor can log in through the user card with the keyboard', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page.locator('.xp-boot')).toBeHidden();
+  const card = page.getByRole('button', { name: /click to log in/i });
+  await expect(card).toBeVisible();
+
+  await card.focus();
+  await page.keyboard.press('Enter');
+
+  await expect(page).toHaveURL(/\/desktop\?enter=1$/);
+  await expect(page.locator('.xp-taskbar')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'System Properties' })).toBeVisible();
 });
 
 test('icon endpoint handles invalid sizes and sets cache headers', async ({ request }) => {

@@ -14,7 +14,7 @@ An interactive Windows XP–themed portfolio for **Nischal Bhandari** built with
 | Framework | Next.js 16.1.7 (App Router, Turbopack builds) |
 | UI | React 19, TypeScript 5 strict, Tailwind CSS v4, Framer Motion 12 |
 | Windows | 23 |
-| API routes | 4 (`contact`, `weather`, `og`, `icon`) |
+| API routes | 5 (`contact`, `weather`, `og`, `icon`, `shell`) |
 | Themes | 5 (Luna, Royale, Silver, Zune, Olive Green) |
 | Wallpapers | 6 (Bliss, Luna, Azul, Autumn, Matrix, GuruCOOL) |
 | PWA | Manifest + `public/sw.js` service worker + generated icons |
@@ -27,18 +27,20 @@ An interactive Windows XP–themed portfolio for **Nischal Bhandari** built with
 
 ## 2. User Experience Flow
 
-1. **Phase 1 — Boot (`BootScreen.tsx`)**  
-   Shows an XP boot animation. First-time visitors see it once per browser session; `HAS_VISITED` is stored in `sessionStorage`.
-2. **Phase 2 — Login (`LoginScreen.tsx`)**  
-   Shows the XP welcome screen with avatar card and "Log In" button. Clicking enters the desktop.
-3. **Phase 3 — Desktop (`Desktop.tsx`)**  
-   Mounts the wallpaper scene, desktop icons, taskbar, on-boarding tips, screensaver, Alt+Tab switcher, mobile navigation, balloon notifications, and dynamically loaded windows.
-4. **On desktop load**  
-   The About / System Properties window opens automatically after a short delay, and a startup chime plays (subject to mute preference).
-5. **Log off / shut down**  
-   Taskbar dialogs return to the login phase with optional logoff/shutdown sounds.
+The experience is split into two layers so the first paint never waits on the React framework:
 
-The phase state lives in `src/app/page.tsx`. A persisted theme preference is read through a `useSyncExternalStore` store in `ThemeContext.tsx` to avoid hydration mismatch.
+- **Landing shell at `/`** — `src/app/api/shell/route.ts` returns a static HTML document (rewritten from `/` in `next.config.ts`) with inline CSS, SEO tags from `src/lib/seo.ts`, and a small vanilla-JS script. It renders the boot screen and login screen, animates the boot loader and glitch wordmarks, and reveals the login after the boot (immediately for returning visitors). `HAS_VISITED` is stored in `sessionStorage`; the login screen is kept `display:none` until revealed so the boot screen is the only thing laid out on first paint.
+- **React app at `/desktop`** — `src/app/desktop/page.tsx` renders `PortfolioApp` (with `initialPhase={enter === '1' ? 'desktop' : undefined}`), so clicking Log In in the shell navigates to `/desktop?enter=1` and lands straight on the desktop. Direct visits to `/desktop` still run the React boot/login phases, and logoff/shutdown/restart stay inside the React app.
+
+Inside the React app:
+
+1. **Boot (`PortfolioApp` → `BootScreen.tsx`)** — XP boot animation with a CSS fade-out; first-time visitors see it once per browser session.
+2. **Login (`PortfolioApp` → `LoginScreen.tsx`)** — XP welcome screen with avatar card and "Log In" button; clicking enters the desktop.
+3. **Desktop (`Desktop.tsx`)** — wallpaper scene, desktop icons, taskbar, onboarding tips, screensaver, Alt+Tab switcher, mobile navigation, balloon notifications, and dynamically loaded windows.
+4. **On desktop load** — the About / System Properties window opens automatically after a short delay, and a startup chime plays (subject to mute preference).
+5. **Log off / shut down** — taskbar dialogs transition to the login/boot/power phases with optional sounds.
+
+The React phase state lives in `src/components/PortfolioApp.tsx`. A persisted theme preference is read through a `useSyncExternalStore` store in `ThemeContext.tsx` to avoid hydration mismatch.
 
 ---
 
@@ -92,8 +94,9 @@ All windows live in `src/components/windows/` and are lazy-loaded via `next/dyna
 | `Desktop.tsx` | Wallpaper definitions/rendering, desktop context menu, onboarding tips, Konami code, personalization picker, lazy window mounting |
 | `DesktopIcons.tsx` | Desktop shortcuts, selection, sorting modes, Recycle Bin window |
 | `MobileNav.tsx` | Mobile FAB dock + open-window drawer |
-| `BootScreen.tsx` | Boot progress animation, hands off to login |
-| `LoginScreen.tsx` | XP login card + bottom bar |
+| `PortfolioApp.tsx` | React phase state machine for `/desktop` (`boot`, `login`, `desktop`, `logoff`, `shutdown`, `restart`) |
+| `BootScreen.tsx` | Boot progress animation, hands off to login (ref-mutated loading bar segments, pure CSS entrance animations) |
+| `LoginScreen.tsx` | XP login card + bottom bar (React version used on `/desktop`) |
 | `Screensaver.tsx` | Idle screensaver canvas |
 | `AltTabSwitcher.tsx` | Alt/Ctrl+Tab window switcher overlay |
 | `BalloonNotification.tsx` | Tray balloon notifications |
@@ -136,7 +139,15 @@ The project-wide font scale was raised for readability: arbitrary Tailwind sizes
 
 ---
 
-## 6. API Routes (4)
+## 6. API Routes (5)
+
+### `GET /api/shell` — `src/app/api/shell/route.ts`
+
+- Static (`dynamic = 'force-static'`) HTML document returned for `/` via a `beforeFiles` rewrite in `next.config.ts`
+- Boot + login screens rendered without React; inline CSS (~8 KB) and a small vanilla script drive the boot progress bar, glitch wordmark canvas, login navigation to `/desktop?enter=1`, and reduced-motion handling
+- Emits title/description/Open Graph/Twitter/canonical/robots/JSON-LD itself from the shared constants in `src/lib/seo.ts`, because it bypasses `layout.tsx`
+- `Cache-Control: public, max-age=0, s-maxage=31536000, must-revalidate`
+- The login screen is `display:none` until `xp-revealed` is set, keeping the first layout to the boot screen only
 
 ### `POST /api/contact` — `src/app/api/contact/route.ts`
 
@@ -220,7 +231,7 @@ Identity, links, education, contact API defaults, email template, terminal outpu
   - **Hashed `/_next/static/*`** → cache-first
   - **Navigations / HTML** → network-first, fallback to cached shell `/` then offline HTML message
   - **Other same-origin GET** (images, PDF, manifest, fonts) → network-first with cache fallback
-  - Precache: `/`, `/nischal-bhandari-cv.pdf`, `/avatar.jpg`, `/wallpapers/gurucool-logic-imagination.webp`
+  - Precache: `/`, `/desktop?enter=1`, `/nischal-bhandari-cv.pdf`, `/avatar.jpg`, `/wallpapers/gurucool-logic-imagination.webp`
   - Old cache versions are deleted on activate; install precache is best-effort so one missing asset cannot block installation
   - On activation after an older cache existed (new deployment), open tabs are navigated once to fresh content; navigations are not awaited inside `waitUntil` to avoid deadlocking activation
   - Any client-side error is shown via `error.tsx` / `global-error.tsx` with Reload and Try again buttons instead of the generic Next.js error text
@@ -268,10 +279,17 @@ Additional practices:
 
 ## 11. Performance
 
+- Landing shell at `/` ships zero framework JavaScript (no React/Next hydration on first load); the React desktop app loads only after "Log In" navigates to `/desktop?enter=1`
+- Shell CSS keeps the login screen out of the initial layout (`display:none` until revealed), cutting the first Layout task roughly in half under mobile CPU emulation
+- Boot/login entrance animations are transform/opacity-only CSS keyframes; text-bearing elements never animate opacity from 0, so First Contentful Paint fires on the first paint
+- Boot loading-bar segments are updated via DOM refs (`el.style.opacity`) rather than React state, avoiding re-render churn during load tracing
+- `experimental.inlineCss` was evaluated and removed: inlining the full stylesheet grew the HTML ~26 KB → ~119 KB and added parse/style cost under mobile throttling with no FCP benefit (rationale comment in `next.config.ts`)
+- Framer Motion is not part of the boot/login critical path; `optimizePackageImports` keeps it tree-shaken for later windows
 - All 23 windows are lazy-loaded with `next/dynamic` (`ssr: false`) and mounted only when opened
+- Shared SEO constants live in `src/lib/seo.ts` so the static shell and `layout.tsx` stay in sync
 - GuruCOOL wallpaper converted to WebP at 2560×1615 (~349 KB vs 4.1 MB PNG)
 - Unreferenced duplicate avatar image removed from `public/`
-- API routes set explicit caching (`/api/icon`, `/api/og`, `/api/weather`)
+- API routes set explicit caching (`/api/icon`, `/api/og`, `/api/weather`, `/api/shell`)
 - `{ passive: true }` listeners for scroll/touch where used; `requestAnimationFrame` for drag updates
 - Font sizes increased without adding external font bundles (uses system/Tahoma stack)
 
@@ -280,10 +298,13 @@ Additional practices:
 ## 12. Testing & CI
 
 - `tests/e2e/smoke.spec.ts` (Playwright):
-  1. Login → desktop → auto-opened About window → keyboard opens Contact/Terminal → empty contact validation → `Ctrl+Esc` Start menu open/close
-  2. `/api/icon?size=not-a-number` returns 200 PNG with cache headers and non-trivial body
-  3. `/api/contact` rejects malformed submission with 400
-  4. CI-only (`EXPECT_NO_MAIL_CONFIG=1`): valid contact submission returns `503` when Resend is unconfigured
+  1. Landing `/` is a static HTML shell (200, CSP + cache headers, canonical, no `/_next/static/` or `__next_f` payload)
+  2. First-time visitor sees the boot screen while the login screen is hidden
+  3. Returning visitor logs in via the user card with the keyboard and lands on `/desktop?enter=1` with the auto-opened About window
+  4. Login → desktop → auto-opened About window → keyboard opens Contact/Terminal → empty contact validation → `Ctrl+Esc` Start menu open/close
+  5. `/api/icon?size=not-a-number` returns 200 PNG with cache headers and non-trivial body
+  6. `/api/contact` rejects malformed submission with 400
+  7. CI-only (`EXPECT_NO_MAIL_CONFIG=1`): valid contact submission returns `503` when Resend is unconfigured
 - `playwright.config.ts` uses `npm run dev` locally and `npm run start` in CI, Chromium project, trace on failure
 - `.github/workflows/ci.yml` on `push` to `main` and all PRs: `npm ci` → `npm run lint` → `npx tsc --noEmit` → `npm run build` → install Chromium → `npm run test:e2e`
 
@@ -307,5 +328,6 @@ Additional practices:
 - Contact form intentionally returns `503` (with direct email fallback) when `RESEND_API_KEY` is missing
 - Weather depends on external Open-Meteo availability; UI handles `503` fallback data
 - PWA provides offline shell fallback, not full offline functionality for dynamic interactions
+- `/` is the static boot/login shell and `/desktop` hosts the React app (`noindex`, `follow`); deep links should point at `/`
 - Some retro interactions are mouse/touch-first; keyboard support covers documented shortcuts and form controls
 - In-memory fake processes/graphs in Task Manager are illustrative, not real browser metrics

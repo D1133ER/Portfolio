@@ -9,6 +9,7 @@ Live site: [nischalbhandari9825.com.np](https://nischalbhandari9825.com.np)
 ## Features
 
 - **XP desktop flow** — boot screen, login screen, desktop, taskbar, Start menu, context menus, system tray weather and clock
+- **Zero-JS landing shell** — `/` is a static HTML page (inline CSS + tiny vanilla JS) for the boot/login screens, so first paint needs no React framework; clicking Log In hands over to the React desktop at `/desktop` (`noindex`, canonical stays `/`)
 - **23 interactive windows** — see the full list below
 - **Window manager** — open, close, focus, drag, resize, minimize, maximize, restore, session restoration, Alt+Tab / Ctrl+Tab switcher, Recycle Bin / undo close
 - **Theming** — 5 XP colour schemes (Luna, Royale, Silver, Zune, Olive Green) and 6 wallpapers (Bliss, Luna, Azul, Autumn, Matrix, GuruCOOL)
@@ -141,6 +142,7 @@ Terminal-specific: `Tab` autocompletes, `↑` / `↓` navigate history, `Enter` 
 | `/api/weather` | `GET` | Open-Meteo proxy for Pokhara, Nepal; revalidates every 30 minutes; returns `503` fallback payload on failure |
 | `/api/og` | `GET` | Dynamic 1200×630 Open Graph image via `next/og`; long-lived cache |
 | `/api/icon` | `GET` | Dynamic PNG icon with safe `?size=` parsing (default 192, clamped 16–1024) and cache headers |
+| `/api/shell` | `GET` | Static landing shell HTML for `/` (rewritten from `/` via `next.config.ts`), with inline CSS/JS and long-lived CDN cache |
 
 ### Contact form notes
 
@@ -152,8 +154,8 @@ Terminal-specific: `Tab` autocompletes, `↑` / `↓` navigate history, `Enter` 
 
 All storage keys live in `src/utils/storage.ts`:
 
-- `localStorage`: wallpaper, mute preference, XP theme, quiz high scores, Minesweeper best times, onboarding completion
-- `sessionStorage`: open window state/positions, whether the boot screen was already seen in this tab, and a one-time service-worker reload guard
+- `localStorage`: wallpaper, mute preference, XP theme, quiz high scores, Minesweeper best times, onboarding completion, desktop icon layout/custom items, recent apps, taskbar grouping, media volume, screensaver wait, Notepad document
+- `sessionStorage`: open window state/positions, whether the boot screen was already seen in this tab, balloon tips shown, and a one-time service-worker reload guard
 
 Window state is hydrated after mount to avoid SSR mismatches. Theme and mute preferences use `useSyncExternalStore` stores.
 
@@ -166,18 +168,24 @@ src/
       contact/route.ts    # POST contact form (Resend)
       icon/route.tsx      # generated PNG icons
       og/route.tsx        # generated OG image
+      shell/route.ts      # static zero-JS boot/login HTML shell served at /
       weather/route.ts    # Open-Meteo proxy
+    desktop/page.tsx      # React desktop app (/desktop, noindex)
     layout.tsx            # metadata, JSON-LD, viewport, PWA registrar
-    page.tsx              # boot -> login -> desktop phases
     globals.css           # Tailwind v4 + XP theme tokens
     manifest.ts           # PWA manifest
     robots.ts / sitemap.ts
   components/
+    PortfolioApp.tsx      # boot -> login -> desktop phase state machine
     Desktop.tsx           # wallpapers, context menu, window mounting, Konami
     Taskbar.tsx           # Start menu, taskbar buttons, tray, clock, weather
     XPWindow.tsx          # shared window chrome + resize/menu logic
     windows/              # 23 window implementations
+    BootScreen.tsx        # React boot screen (used on /desktop)
+    LoginScreen.tsx       # React login screen (used on /desktop)
     ...
+  lib/
+    seo.ts                # shared metadata constants for layout + static shell
   context/
     WindowContext.tsx     # window manager + persistence
     ThemeContext.tsx      # 5 XP themes
@@ -226,7 +234,7 @@ Security headers are configured in `next.config.ts`:
 3. `npx tsc --noEmit`
 4. `npm run build`
 5. Install Playwright Chromium
-6. `npm run test:e2e` — login flow, keyboard shortcuts, Start menu shortcut, contact validation, icon route headers/size handling, malformed contact rejection, and missing-email-config `503` check
+6. `npm run test:e2e` — landing static-shell checks (no framework JS, fresh-boot visibility, keyboard login card), login flow, keyboard shortcuts, Start menu shortcut, contact validation, icon route headers/size handling, malformed contact rejection, and missing-email-config `503` check
 
 ## Deployment
 
@@ -250,6 +258,7 @@ Notes:
 - Contact delivery depends on Resend; without `RESEND_API_KEY` the API intentionally fails with `503` rather than pretending success.
 - Weather depends on the external Open-Meteo API; a `503` fallback payload is returned if it is unreachable.
 - The service worker provides offline fallback for the shell and cached assets, but the app is primarily designed for online use.
+- `/` is a static HTML shell and `/desktop` hosts the React app (`noindex`, `follow`) — deep links should point at `/`.
 - Some retro UI interactions are intentionally mouse/touch-oriented; keyboard support covers the documented shortcuts and form controls.
 
 ## Author
