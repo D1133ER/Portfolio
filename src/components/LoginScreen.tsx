@@ -1,6 +1,5 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 
 import GlitchText from './GlitchText';
@@ -136,6 +135,13 @@ function GlitchBackground() {
   );
 }
 
+/**
+ * XP login screen.
+ *
+ * Animations are pure CSS keyframes/transitions (no framer-motion) so the
+ * library stays out of the critical path — it only loads later with the
+ * Desktop after login.
+ */
 export default function LoginScreen({ onLogin }: LoginScreenProps) {
   const [glitchCycle, setGlitchCycle] = useState(0);
 
@@ -148,35 +154,25 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
   }, []);
 
   return (
-    <motion.div
-      className="absolute inset-0 flex flex-col z-[90]"
+    <div
+      className="absolute inset-0 flex flex-col z-[90] xp-login-screen"
       style={{ background: 'linear-gradient(180deg, #1f4b8c 0%, #3a7bd5 40%, #2563b0 100%)' }}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 1.1 }}
-      transition={{ duration: 0.5 }}
     >
       {/* ── Glitch character background ── */}
       <GlitchBackground />
       {/* Top bar */}
-      <motion.div
-        className="xp-login-topbar w-full text-center py-3 px-5 text-white border-b-2 border-blue-400 relative z-[1]"
+      <div
+        className="xp-login-topbar xp-login-slide-down w-full text-center py-3 px-5 text-white border-b-2 border-blue-400 relative z-[1]"
         style={{ background: 'linear-gradient(180deg, #2c5fa8 0%, #1a3c7a 100%)' }}
-        initial={{ y: -50, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.2, type: 'spring', stiffness: 120 }}
       >
         <h2 className="text-sm font-bold">Welcome</h2>
         <p className="text-[13px] text-blue-200 mt-0.5">To begin, click your user name</p>
-      </motion.div>
+      </div>
 
       {/* Main login area */}
       <div className="xp-login-main flex-1 min-h-0 flex flex-col items-center justify-center gap-3 landscape:gap-1 landscape:py-2 overflow-y-auto relative z-[1]">
-        <motion.div
-          className="xp-login-wordmark px-4 text-center select-none pointer-events-none"
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35, duration: 0.5 }}
+        <div
+          className="xp-login-wordmark xp-login-fade-rise px-4 text-center select-none pointer-events-none"
           style={{ textShadow: '0 2px 12px rgba(3, 12, 35, 0.9)' }}
         >
           <GlitchText
@@ -191,79 +187,48 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
             duration={1650}
             className="xp-login-wordmark-subtitle mt-1 block font-bold text-[#ffe8a6]"
           />
-        </motion.div>
+        </div>
 
-        <motion.div
-          className="xp-login-card flex flex-col items-center gap-3 px-6 sm:px-9 py-5 rounded cursor-pointer w-[90vw] max-w-[280px]"
+        <div
+          className="xp-login-card xp-login-card-in flex flex-col items-center gap-3 px-6 sm:px-9 py-5 rounded cursor-pointer w-[90vw] max-w-[280px]"
           style={{
             background: 'rgba(255,255,255,0.15)',
             border: '1px solid rgba(255,255,255,0.3)',
           }}
           onClick={onLogin}
-          initial={{ scale: 0, rotate: -10 }}
-          animate={{ scale: 1, rotate: 0 }}
-          transition={{ delay: 0.4, type: 'spring', stiffness: 200, damping: 15 }}
-          whileHover={{
-            scale: 1.05,
-            backgroundColor: 'rgba(255,255,255,0.25)',
-            boxShadow: '0 0 30px rgba(255,255,255,0.2)',
-          }}
-          whileTap={{ scale: 0.95 }}
         >
-          <motion.div
-            className="w-16 h-16 rounded-full border-3 border-white flex items-center justify-center text-[22px] text-white font-bold xp-login-avatar"
+          <div
+            className="w-16 h-16 rounded-full border-3 border-white flex items-center justify-center text-[22px] text-white font-bold xp-login-avatar xp-login-glow"
             style={{ background: 'linear-gradient(135deg, #f90, #ff6600)' }}
-            animate={{
-              boxShadow: [
-                '0 0 0px rgba(255,153,0,0.4)',
-                '0 0 20px rgba(255,153,0,0.6)',
-                '0 0 0px rgba(255,153,0,0.4)',
-              ],
-            }}
-            transition={{ duration: 2, repeat: Infinity }}
           >
             NB
-          </motion.div>
+          </div>
           <span className="text-white text-sm font-bold">Nischal Bhandari</span>
-          <motion.span
-            className="text-blue-200 text-[12px]"
-            animate={{ opacity: [0.5, 1, 0.5] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-          >
+          <span className="text-blue-200 text-[12px] xp-login-hint">
             Click to log in
-          </motion.span>
-        </motion.div>
+          </span>
+        </div>
 
         {/* Welcome text with typewriter effect */}
-        <motion.p
-          className="text-blue-200 text-xs mt-4 text-center max-w-[300px]"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8, duration: 0.5 }}
-        >
+        <p className="text-blue-200 text-xs mt-4 text-center max-w-[300px] xp-login-fade-rise xp-login-welcome">
           Welcome to Nischal&apos;s Portfolio Experience
-        </motion.p>
+        </p>
       </div>
 
       {/* Bottom bar */}
-      <motion.div
-        className="xp-login-bottom-bar w-full flex justify-between items-center px-5 py-2.5 border-t-2 border-blue-400 relative z-[1]"
+      <div
+        className="xp-login-bottom-bar xp-login-slide-up w-full flex justify-between items-center px-5 py-2.5 border-t-2 border-blue-400 relative z-[1]"
         style={{ background: 'linear-gradient(180deg, #1a3c7a 0%, #0f2752 100%)' }}
-        initial={{ y: 50, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.3, type: 'spring', stiffness: 120 }}
       >
         <span className="text-blue-200 text-[12px]">Turn off computer</span>
-        <motion.button
-          className="text-white text-[13px] px-3.5 py-0.5 rounded-xl cursor-pointer border border-blue-900"
+        <button
+          className="xp-login-btn text-white text-[13px] px-3.5 py-0.5 rounded-xl cursor-pointer border border-blue-900"
           style={{ background: 'linear-gradient(180deg, #4a90d9 0%, #2163a8 50%, #1a5298 100%)' }}
           onClick={onLogin}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
         >
           Log In ▶
-        </motion.button>
-      </motion.div>
-    </motion.div>
+        </button>
+      </div>
+    </div>
   );
 }

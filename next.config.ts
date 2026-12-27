@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   compress: true,
   experimental: {
     optimizePackageImports: ['framer-motion'],
+    // Inline the stylesheet into the HTML so paint doesn't wait on a
+    // render-blocking CSS request (Lighthouse: ~156ms of simulated FCP).
+    inlineCss: true,
   },
   headers: async () => [
     {

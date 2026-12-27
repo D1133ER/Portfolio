@@ -2,7 +2,6 @@
 
 import { useState, useCallback, useEffect, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
-import { AnimatePresence } from 'framer-motion';
 import BootScreen from '@/components/BootScreen';
 import LoginScreen from '@/components/LoginScreen';
 import { WindowProvider } from '@/context/WindowContext';
@@ -57,25 +56,23 @@ export default function Home() {
     <ThemeProvider>
       <WindowProvider>
       <div className="w-full h-[100dvh] relative overflow-hidden bg-black font-[Tahoma,Arial,sans-serif] text-[14px]">
-        <AnimatePresence mode="wait">
-          {currentPhase === 'boot' && <BootScreen key="boot" onComplete={handleBootComplete} />}
-          {currentPhase === 'login' && <LoginScreen key="login" onLogin={handleLogin} />}
-          {currentPhase === 'desktop' && (
-            <Desktop
-              key="desktop"
-              onLogOff={handleLogOff}
-              onShutdown={handleShutdown}
-              onRestart={handleRestart}
-            />
-          )}
-          {(currentPhase === 'logoff' || currentPhase === 'shutdown' || currentPhase === 'restart') && (
-            <PowerScreen
-              key={currentPhase}
-              mode={currentPhase}
-              onPowerOn={currentPhase === 'logoff' ? handleLoginAgain : handlePowerOn}
-            />
-          )}
-        </AnimatePresence>
+        {currentPhase === 'boot' && <BootScreen key="boot" onComplete={handleBootComplete} />}
+        {currentPhase === 'login' && <LoginScreen key="login" onLogin={handleLogin} />}
+        {currentPhase === 'desktop' && (
+          <Desktop
+            key="desktop"
+            onLogOff={handleLogOff}
+            onShutdown={handleShutdown}
+            onRestart={handleRestart}
+          />
+        )}
+        {(currentPhase === 'logoff' || currentPhase === 'shutdown' || currentPhase === 'restart') && (
+          <PowerScreen
+            key={currentPhase}
+            mode={currentPhase}
+            onPowerOn={currentPhase === 'logoff' ? handleLoginAgain : handlePowerOn}
+          />
+        )}
       </div>
       </WindowProvider>
     </ThemeProvider>
