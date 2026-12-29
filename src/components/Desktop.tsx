@@ -12,7 +12,6 @@ import { playStartupChime, playSuccess } from '@/utils/sounds';
 import DesktopIcons from './DesktopIcons';
 import Taskbar from './Taskbar';
 import BalloonNotification from './BalloonNotification';
-import Screensaver from './Screensaver';
 import AltTabSwitcher from './AltTabSwitcher';
 import MobileNav from './MobileNav';
 import XPContextMenu, { type XPContextMenuItem } from './XPContextMenu';
@@ -588,7 +587,6 @@ export default function Desktop({ onLogOff, onShutdown, onRestart }: DesktopProp
       />
       <MobileNav />
       <BalloonNotification />
-      <Screensaver />
       <AltTabSwitcher />
 
       {/* ── Onboarding tooltip chain ── */}

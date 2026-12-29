@@ -258,6 +258,7 @@ export default function Screensaver() {
     if (activeRef.current) {
       activeRef.current = false;
       setActive(false);
+      window.dispatchEvent(new Event('xp:screensaver-end'));
     }
     clearTimeout(idleRef.current);
     const wait = readIdleMs();
@@ -290,7 +291,8 @@ export default function Screensaver() {
       {active && (
         <motion.div
           key="screensaver"
-          className="absolute inset-0 z-[200] bg-black overflow-hidden select-none"
+          data-testid="screensaver"
+          className="absolute inset-0 z-[700] bg-black overflow-hidden select-none"
           style={{ cursor: 'none' }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -310,6 +312,19 @@ export default function Screensaver() {
 
           {/* 4 — Bouncing exe box */}
           <BouncingBox />
+
+          {/* 4b — GURU KNOWS / GuruCOOL wordmark */}
+          <div
+            className="absolute top-3 left-4 font-mono pointer-events-none select-none"
+            style={{ color: '#00ff41', textShadow: '0 0 8px #00ff41aa', zIndex: 6 }}
+          >
+            <div className="text-[14px] font-bold tracking-[0.18em]">
+              <GlitchLabel text='"GURU KNOWS"' />
+            </div>
+            <div className="text-[12px] tracking-[0.22em] opacity-70">
+              - GuruCOOL
+            </div>
+          </div>
 
           {/* 5 — Top-right status badge */}
           <div

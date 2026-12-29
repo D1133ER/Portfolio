@@ -80,6 +80,90 @@ test('returning visitor can log in through the user card with the keyboard', asy
   await expect(page.getByRole('dialog', { name: 'System Properties' })).toBeVisible();
 });
 
+test('first-time visitor sees the Guru Knows wordmark after the boot reveal', async ({ browser }) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto('/');
+
+  await expect(page.locator('.xp-login')).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('.xp-login-wordmark')).toBeVisible();
+  await expect.poll(async () =>
+    page.locator('.xp-login-wordmark').evaluate((el) => getComputedStyle(el).opacity)
+  ).toBe('1');
+
+  await expect(page.locator('#xp-glitch-main')).toHaveText('"Guru Knows"', { timeout: 4000 });
+  await expect(page.locator('#xp-glitch-sub')).toHaveText('- GuruCOOL', { timeout: 4000 });
+
+  await context.close();
+});
+
+test('log off shows the XP logo, runs the screensaver, and wakes to login with the wordmark', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Log In/ }).click();
+  await expect(page.locator('.xp-taskbar')).toBeVisible();
+  await page.waitForTimeout(600);
+
+  await page.evaluate(() => {
+    window.dispatchEvent(new CustomEvent('xp:power-request', { detail: 'logoff' }));
+  });
+  await expect(page.getByText('Microsoft').first()).toBeVisible();
+  await expect(page.getByText('Logging off...')).toBeVisible();
+
+  const screensaver = page.getByTestId('screensaver');
+  await expect(screensaver).toBeVisible({ timeout: 4000 });
+  await expect.poll(async () => (await screensaver.textContent()) ?? '').toContain('GURU KNOWS');
+  await expect(screensaver).toContainText('- GuruCOOL');
+
+  // Moving the mouse wakes the screensaver and reveals the React login screen.
+  await page.mouse.move(140, 140);
+  await expect(page.locator('.xp-login-screen')).toBeVisible();
+  await expect(page.locator('.xp-login-wordmark')).toBeVisible();
+  await expect.poll(async () =>
+    (await page.locator('.xp-login-wordmark').textContent())?.replace(/\s+/g, ' ').trim()
+  ).toContain('"Guru Knows"');
+  await expect(page.locator('.xp-login-wordmark')).toContainText('- GuruCOOL');
+});
+
+test('shut down runs the screensaver, drops the safe-to-turn-off prompt, and powers on to boot', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Log In/ }).click();
+  await expect(page.locator('.xp-taskbar')).toBeVisible();
+  await page.waitForTimeout(600);
+
+  await page.evaluate(() => {
+    window.dispatchEvent(new CustomEvent('xp:power-request', { detail: 'shutdown' }));
+  });
+  await expect(page.getByText('Microsoft').first()).toBeVisible();
+  await expect(page.getByText('Windows is shutting down...')).toBeVisible();
+
+  const screensaver = page.getByTestId('screensaver');
+  await expect(screensaver).toBeVisible({ timeout: 5000 });
+  await expect(page.getByText(/safe to turn off/i)).toHaveCount(0);
+
+  await page.mouse.move(140, 140);
+  await expect(page.getByRole('button', { name: /Power On/ })).toBeVisible();
+  await expect(page.getByText(/safe to turn off/i)).toHaveCount(0);
+
+  await page.getByRole('button', { name: /Power On/ }).click();
+  await expect(page.locator('.xp-boot-content')).toBeVisible();
+  await expect(page.getByText('Microsoft').first()).toBeVisible();
+  await expect(page.getByText('Professional').first()).toBeVisible();
+});
+
+test('restart uses the shared XP logo before returning to the boot screen', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Log In/ }).click();
+  await expect(page.locator('.xp-taskbar')).toBeVisible();
+  await page.waitForTimeout(600);
+
+  await page.evaluate(() => {
+    window.dispatchEvent(new CustomEvent('xp:power-request', { detail: 'restart' }));
+  });
+  await expect(page.getByText('Microsoft').first()).toBeVisible();
+  await expect(page.getByText('Windows is restarting...')).toBeVisible();
+  await expect(page.locator('.xp-boot-content')).toBeVisible({ timeout: 4000 });
+});
+
 test('icon endpoint handles invalid sizes and sets cache headers', async ({ request }) => {
   const response = await request.get('/api/icon?size=not-a-number');
 

@@ -130,6 +130,11 @@ html.xp-visited .xp-boot{display:none}
 .xp-anim{opacity:0}
 .xp-anim-card{opacity:1}
 
+/* Login text is visible from the start; its entrance animates transform only
+   (opacity is intentionally left at 1 so the wordmark and welcome line are
+   never stranded at the base .xp-anim opacity:0). */
+.xp-anim-rise{opacity:1}
+
 /* Keep the login screen out of the initial layout while the boot screen is
    showing: laying out both screens up front tripled the first Layout task
    under mobile CPU emulation / Lighthouse's simulated throttling. The login

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
+import WindowsXpLogo from './WindowsXpLogo';
 
 interface BootScreenProps {
   onComplete: () => void;
@@ -74,24 +75,7 @@ export default function BootScreen({ onComplete }: BootScreenProps) {
       />
 
       <div className="flex flex-col items-center gap-3 xp-boot-content">
-        {/* Windows Flag */}
-        <div className="flex gap-[2px] mb-1 xp-boot-flag">
-          <div className="w-[22px] h-[22px] rounded-tl-full bg-red-500" />
-          <div className="w-[22px] h-[22px] rounded-tr-full bg-green-500" />
-          <div className="w-[22px] h-[22px] rounded-bl-full bg-blue-500" />
-          <div className="w-[22px] h-[22px] rounded-br-full bg-orange-400" />
-        </div>
-
-        <div className="xp-boot-title">
-          <span className="text-white text-[22px] sm:text-[28px] tracking-wide">
-            Microsoft{' '}
-            <span className="text-orange-400 italic font-bold">Windows XP</span>
-          </span>
-        </div>
-
-        <div className="text-gray-400 text-[13px] -mt-1 xp-boot-sub">
-          Professional
-        </div>
+        <WindowsXpLogo />
 
         {/* Loading bar */}
         <div className="w-[160px] h-[14px] border border-gray-600 mt-8 overflow-hidden xp-boot-bar">

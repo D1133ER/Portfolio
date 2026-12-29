@@ -2,55 +2,79 @@
 
 import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
+import WindowsXpLogo from './WindowsXpLogo';
 
 interface PowerScreenProps {
   mode: 'shutdown' | 'restart' | 'logoff';
-  /** Called when the user powers the machine back on (shutdown) or after restart/logoff. */
+  /** Called when the user powers the machine back on (shutdown), wakes from the post-logoff screensaver, or after restart. */
   onPowerOn: () => void;
 }
 
+type Stage = 'closing' | 'screensaver' | 'off';
+
 /**
- * Full-screen Windows XP shutdown / restart sequence.
+ * Full-screen Windows XP shutdown / restart / logoff sequence.
  * - restart: "Windows is restarting..." → boot screen
- * - shutdown: "Windows is shutting down..." → "It's now safe to turn off your computer."
+ * - logoff: "Logging off..." → screensaver → wake on input → login screen
+ * - shutdown: "Windows is shutting down..." → screensaver → wake on input →
+ *   powered-off screen with a Power On button
  */
 export default function PowerScreen({ mode, onPowerOn }: PowerScreenProps) {
-  const [stage, setStage] = useState<'closing' | 'safe'>('closing');
+  const [stage, setStage] = useState<Stage>('closing');
 
   useEffect(() => {
+    if (mode === 'restart') {
+      const timer = setTimeout(onPowerOn, 1800);
+      return () => clearTimeout(timer);
+    }
+
+    if (mode === 'logoff') {
+      const wakeToLogin = () => onPowerOn();
+      window.addEventListener('xp:screensaver-end', wakeToLogin);
+      const timer = setTimeout(() => {
+        setStage('screensaver');
+        window.dispatchEvent(new Event('xp:screensaver-start'));
+      }, 1200);
+      return () => {
+        clearTimeout(timer);
+        window.removeEventListener('xp:screensaver-end', wakeToLogin);
+      };
+    }
+
     const timer = setTimeout(() => {
-      if (mode === 'restart' || mode === 'logoff') onPowerOn();
-      else setStage('safe');
-    }, mode === 'restart' ? 1800 : mode === 'logoff' ? 1200 : 2400);
+      setStage('off');
+      window.dispatchEvent(new Event('xp:screensaver-start'));
+    }, 2400);
     return () => clearTimeout(timer);
   }, [mode, onPowerOn]);
 
-  if (stage === 'safe') {
+  if (stage === 'screensaver') {
+    // Fallback beneath the global screensaver overlay: if it is unavailable,
+    // the visitor can still continue to the login screen.
+    return (
+      <button
+        type="button"
+        className="absolute inset-0 z-[500] w-full cursor-pointer bg-black text-[13px] text-white"
+        style={{ fontFamily: 'Tahoma, sans-serif' }}
+        onClick={onPowerOn}
+      >
+        Continue to log in
+      </button>
+    );
+  }
+
+  if (stage === 'off') {
     return (
       <motion.div
-        key="safe-off"
-        className="absolute inset-0 z-[500] flex flex-col items-center justify-center bg-black select-none"
+        key="off"
+        className="absolute inset-0 z-[500] flex flex-col items-center justify-center gap-8 bg-black select-none"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
       >
-        <div
-          className="text-center px-6"
-          style={{
-            color: '#f2a900',
-            fontFamily: 'Tahoma, Arial, sans-serif',
-            fontSize: 'clamp(18px, 3vw, 30px)',
-            fontWeight: 700,
-            textShadow: '0 0 12px rgba(242,169,0,0.45)',
-            letterSpacing: '0.02em',
-          }}
-        >
-          It&apos;s now safe to turn off
-          <br />
-          your computer.
-        </div>
+        <WindowsXpLogo animated={false} />
         <button
-          className="mt-8 text-[13px] px-4 py-1.5 rounded-sm cursor-pointer"
+          className="text-[13px] px-4 py-1.5 rounded-sm cursor-pointer"
           style={{
             background: 'linear-gradient(180deg,#3b87d4 0%,#1a4a8d 100%)',
             color: '#fff',
@@ -74,19 +98,7 @@ export default function PowerScreen({ mode, onPowerOn }: PowerScreenProps) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
     >
-      {mode !== 'logoff' && (
-        <div className="flex items-center gap-3 mb-8">
-          <div className="grid grid-cols-2 gap-[3px] w-8 h-8" aria-hidden="true">
-            <div className="rounded-[2px] bg-[#f25022]" />
-            <div className="rounded-[2px] bg-[#7fba00]" />
-            <div className="rounded-[2px] bg-[#00a4ef]" />
-            <div className="rounded-[2px] bg-[#ffb900]" />
-          </div>
-          <span className="text-white text-[26px] font-light tracking-wide" style={{ fontFamily: 'Tahoma, sans-serif' }}>
-            Windows<span className="align-super text-[12px] font-bold ml-0.5">xp</span>
-          </span>
-        </div>
-      )}
+      <WindowsXpLogo className="mb-8" />
 
       <div className="text-white text-[16px] mb-4" style={{ fontFamily: 'Tahoma, sans-serif' }}>
         {mode === 'restart'

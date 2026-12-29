@@ -29,16 +29,16 @@ An interactive Windows XP–themed portfolio for **Nischal Bhandari** built with
 
 The experience is split into two layers so the first paint never waits on the React framework:
 
-- **Landing shell at `/`** — `src/app/api/shell/route.ts` returns a static HTML document (rewritten from `/` in `next.config.ts`) with inline CSS, SEO tags from `src/lib/seo.ts`, and a small vanilla-JS script. It renders the boot screen and login screen, animates the boot loader and glitch wordmarks, and reveals the login after the boot (immediately for returning visitors). `HAS_VISITED` is stored in `sessionStorage`; the login screen is kept `display:none` until revealed so the boot screen is the only thing laid out on first paint.
+- **Landing shell at `/`** — `src/app/api/shell/route.ts` returns a static HTML document (rewritten from `/` in `next.config.ts`) with inline CSS, SEO tags from `src/lib/seo.ts`, and a small vanilla-JS script. It renders the boot screen and login screen, animates the boot loader and glitch wordmarks, and reveals the login after the boot (immediately for returning visitors). `HAS_VISITED` is stored in `sessionStorage`; the login screen is kept `display:none` until revealed so the boot screen is the only thing laid out on first paint. The login wordmark and welcome line animate transform-only while staying fully opaque, so `"Guru Knows"` / `- GuruCOOL` render as soon as the login is revealed.
 - **React app at `/desktop`** — `src/app/desktop/page.tsx` renders `PortfolioApp` (with `initialPhase={enter === '1' ? 'desktop' : undefined}`), so clicking Log In in the shell navigates to `/desktop?enter=1` and lands straight on the desktop. Direct visits to `/desktop` still run the React boot/login phases, and logoff/shutdown/restart stay inside the React app.
 
 Inside the React app:
 
 1. **Boot (`PortfolioApp` → `BootScreen.tsx`)** — XP boot animation with a CSS fade-out; first-time visitors see it once per browser session.
 2. **Login (`PortfolioApp` → `LoginScreen.tsx`)** — XP welcome screen with avatar card and "Log In" button; clicking enters the desktop.
-3. **Desktop (`Desktop.tsx`)** — wallpaper scene, desktop icons, taskbar, onboarding tips, screensaver, Alt+Tab switcher, mobile navigation, balloon notifications, and dynamically loaded windows.
+3. **Desktop (`Desktop.tsx`)** — wallpaper scene, desktop icons, taskbar, onboarding tips, Alt+Tab switcher, mobile navigation, balloon notifications, and dynamically loaded windows. The `Screensaver` is mounted at the `PortfolioApp` root so it also runs on login and power phases.
 4. **On desktop load** — the About / System Properties window opens automatically after a short delay, and a startup chime plays (subject to mute preference).
-5. **Log off / shut down** — taskbar dialogs transition to the login/boot/power phases with optional sounds.
+5. **Log off / shut down / restart** — taskbar dialogs transition through the power phases with optional sounds. `BootScreen` and `PowerScreen` share `WindowsXpLogo` so the Microsoft Windows XP logo is identical on boot and every power transition. Logoff and shutdown hand off to the full-screen screensaver; waking from logoff returns to login, while waking from shutdown shows a minimal powered-off screen with a Power On button (no safe-to-turn-off prompt) that boots back through `BootScreen`. Restart returns straight to boot.
 
 The React phase state lives in `src/components/PortfolioApp.tsx`. A persisted theme preference is read through a `useSyncExternalStore` store in `ThemeContext.tsx` to avoid hydration mismatch.
 
@@ -96,8 +96,10 @@ All windows live in `src/components/windows/` and are lazy-loaded via `next/dyna
 | `MobileNav.tsx` | Mobile FAB dock + open-window drawer |
 | `PortfolioApp.tsx` | React phase state machine for `/desktop` (`boot`, `login`, `desktop`, `logoff`, `shutdown`, `restart`) |
 | `BootScreen.tsx` | Boot progress animation, hands off to login (ref-mutated loading bar segments, pure CSS entrance animations) |
+| `WindowsXpLogo.tsx` | Shared Microsoft Windows XP flag + wordmark used by boot and power screens |
+| `PowerScreen.tsx` | Logoff / shutdown / restart sequences with shared XP logo, screensaver handoff, and Power On screen |
 | `LoginScreen.tsx` | XP login card + bottom bar (React version used on `/desktop`) |
-| `Screensaver.tsx` | Idle screensaver canvas |
+| `Screensaver.tsx` | Idle + post-logoff/post-shutdown screensaver canvas, terminal, bouncing box, and Guru Knows wordmark |
 | `AltTabSwitcher.tsx` | Alt/Ctrl+Tab window switcher overlay |
 | `BalloonNotification.tsx` | Tray balloon notifications |
 | `ErrorBoundary.tsx` | Per-window render error fallback |

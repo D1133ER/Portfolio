@@ -13,6 +13,7 @@ import { ss, STORAGE_KEYS } from '@/utils/storage';
 // so they are code-split to keep the initial payload small.
 const Desktop = dynamic(() => import('@/components/Desktop'), { ssr: false });
 const PowerScreen = dynamic(() => import('@/components/PowerScreen'), { ssr: false });
+const Screensaver = dynamic(() => import('@/components/Screensaver'), { ssr: false });
 
 export type Phase = 'boot' | 'login' | 'desktop' | 'logoff' | 'shutdown' | 'restart';
 
@@ -82,6 +83,9 @@ export default function PortfolioApp({ initialPhase }: PortfolioAppProps) {
             onPowerOn={currentPhase === 'logoff' ? handleLoginAgain : handlePowerOn}
           />
         )}
+        {/* Mounted at the app root so the idle screensaver and the post-logoff /
+            post-shutdown screensaver work on every phase, not only on the desktop. */}
+        <Screensaver />
       </div>
       </WindowProvider>
     </ThemeProvider>
